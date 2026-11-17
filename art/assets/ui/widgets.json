@@ -1,0 +1,580 @@
+{
+ "image": "widgets.png",
+ "frames": {
+  "window_active": {
+   "x": 1,
+   "y": 1,
+   "w": 64,
+   "h": 48,
+   "nine": [
+    3,
+    14,
+    3,
+    3
+   ],
+   "note": "left, top, right, bottom margins"
+  },
+  "window_inactive": {
+   "x": 66,
+   "y": 1,
+   "w": 64,
+   "h": 48,
+   "nine": [
+    3,
+    14,
+    3,
+    3
+   ]
+  },
+  "button_normal": {
+   "x": 131,
+   "y": 1,
+   "w": 24,
+   "h": 14,
+   "nine": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "button_hover": {
+   "x": 156,
+   "y": 1,
+   "w": 24,
+   "h": 14,
+   "nine": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "button_pressed": {
+   "x": 181,
+   "y": 1,
+   "w": 24,
+   "h": 14,
+   "nine": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "button_disabled": {
+   "x": 206,
+   "y": 1,
+   "w": 24,
+   "h": 14,
+   "nine": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "field": {
+   "x": 231,
+   "y": 1,
+   "w": 24,
+   "h": 12,
+   "nine": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "well": {
+   "x": 1,
+   "y": 50,
+   "w": 24,
+   "h": 12,
+   "nine": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "check_off": {
+   "x": 26,
+   "y": 50,
+   "w": 9,
+   "h": 9
+  },
+  "check_on": {
+   "x": 36,
+   "y": 50,
+   "w": 9,
+   "h": 9
+  },
+  "check_disabled": {
+   "x": 46,
+   "y": 50,
+   "w": 9,
+   "h": 9
+  },
+  "radio_off": {
+   "x": 56,
+   "y": 50,
+   "w": 9,
+   "h": 9
+  },
+  "radio_on": {
+   "x": 66,
+   "y": 50,
+   "w": 9,
+   "h": 9
+  },
+  "scroll_up": {
+   "x": 76,
+   "y": 50,
+   "w": 11,
+   "h": 11
+  },
+  "scroll_up_pressed": {
+   "x": 88,
+   "y": 50,
+   "w": 11,
+   "h": 11
+  },
+  "scroll_right": {
+   "x": 100,
+   "y": 50,
+   "w": 11,
+   "h": 11
+  },
+  "scroll_right_pressed": {
+   "x": 112,
+   "y": 50,
+   "w": 11,
+   "h": 11
+  },
+  "scroll_down": {
+   "x": 124,
+   "y": 50,
+   "w": 11,
+   "h": 11
+  },
+  "scroll_down_pressed": {
+   "x": 136,
+   "y": 50,
+   "w": 11,
+   "h": 11
+  },
+  "scroll_left": {
+   "x": 148,
+   "y": 50,
+   "w": 11,
+   "h": 11
+  },
+  "scroll_left_pressed": {
+   "x": 160,
+   "y": 50,
+   "w": 11,
+   "h": 11
+  },
+  "scroll_track": {
+   "x": 172,
+   "y": 50,
+   "w": 8,
+   "h": 8,
+   "tile": true
+  },
+  "scroll_thumb": {
+   "x": 181,
+   "y": 50,
+   "w": 11,
+   "h": 11,
+   "nine": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "dropdown_button": {
+   "x": 193,
+   "y": 50,
+   "w": 11,
+   "h": 11
+  },
+  "slider_track": {
+   "x": 205,
+   "y": 50,
+   "w": 16,
+   "h": 6,
+   "nine": [
+    2,
+    0,
+    2,
+    0
+   ]
+  },
+  "tab_on": {
+   "x": 222,
+   "y": 50,
+   "w": 24,
+   "h": 12,
+   "nine": [
+    3,
+    3,
+    3,
+    1
+   ]
+  },
+  "tab_off": {
+   "x": 1,
+   "y": 63,
+   "w": 24,
+   "h": 12,
+   "nine": [
+    3,
+    5,
+    3,
+    1
+   ]
+  },
+  "tooltip": {
+   "x": 26,
+   "y": 63,
+   "w": 16,
+   "h": 12,
+   "nine": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "menu_panel": {
+   "x": 43,
+   "y": 63,
+   "w": 20,
+   "h": 20,
+   "nine": [
+    3,
+    3,
+    5,
+    5
+   ]
+  },
+  "group_box": {
+   "x": 64,
+   "y": 63,
+   "w": 16,
+   "h": 16,
+   "nine": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "progress_frame": {
+   "x": 81,
+   "y": 63,
+   "w": 24,
+   "h": 8,
+   "nine": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "progress_fill": {
+   "x": 106,
+   "y": 63,
+   "w": 4,
+   "h": 4,
+   "tile": true
+  },
+  "menubar": {
+   "x": 111,
+   "y": 63,
+   "w": 8,
+   "h": 11,
+   "tile": true
+  },
+  "menu_highlight": {
+   "x": 120,
+   "y": 63,
+   "w": 8,
+   "h": 9,
+   "tile": true
+  },
+  "statusbar": {
+   "x": 129,
+   "y": 63,
+   "w": 8,
+   "h": 11,
+   "tile": true
+  },
+  "desktop": {
+   "x": 138,
+   "y": 63,
+   "w": 8,
+   "h": 8,
+   "tile": true
+  },
+  "timeline_track": {
+   "x": 147,
+   "y": 63,
+   "w": 8,
+   "h": 9,
+   "tile": true,
+   "note": "ticks every 4 px, long tick every 8"
+  },
+  "dial_base": {
+   "x": 156,
+   "y": 63,
+   "w": 33,
+   "h": 33,
+   "note": "rarity dial; pointer sprites overlay it"
+  },
+  "dial_pointer_0": {
+   "x": 190,
+   "y": 63,
+   "w": 33,
+   "h": 33,
+   "position": 0,
+   "of": 9
+  },
+  "dial_pointer_1": {
+   "x": 1,
+   "y": 97,
+   "w": 33,
+   "h": 33,
+   "position": 1,
+   "of": 9
+  },
+  "dial_pointer_2": {
+   "x": 35,
+   "y": 97,
+   "w": 33,
+   "h": 33,
+   "position": 2,
+   "of": 9
+  },
+  "dial_pointer_3": {
+   "x": 69,
+   "y": 97,
+   "w": 33,
+   "h": 33,
+   "position": 3,
+   "of": 9
+  },
+  "dial_pointer_4": {
+   "x": 103,
+   "y": 97,
+   "w": 33,
+   "h": 33,
+   "position": 4,
+   "of": 9
+  },
+  "dial_pointer_5": {
+   "x": 137,
+   "y": 97,
+   "w": 33,
+   "h": 33,
+   "position": 5,
+   "of": 9
+  },
+  "dial_pointer_6": {
+   "x": 171,
+   "y": 97,
+   "w": 33,
+   "h": 33,
+   "position": 6,
+   "of": 9
+  },
+  "dial_pointer_7": {
+   "x": 205,
+   "y": 97,
+   "w": 33,
+   "h": 33,
+   "position": 7,
+   "of": 9
+  },
+  "dial_pointer_8": {
+   "x": 1,
+   "y": 131,
+   "w": 33,
+   "h": 33,
+   "position": 8,
+   "of": 9
+  },
+  "switch_off": {
+   "x": 35,
+   "y": 131,
+   "w": 20,
+   "h": 10
+  },
+  "switch_on": {
+   "x": 56,
+   "y": 131,
+   "w": 20,
+   "h": 10
+  },
+  "body_figure": {
+   "x": 77,
+   "y": 131,
+   "w": 32,
+   "h": 64,
+   "spots": {
+    "brain": [
+     15,
+     6
+    ],
+    "lung": [
+     15,
+     21
+    ],
+    "liver": [
+     12,
+     29
+    ],
+    "bone": [
+     11,
+     52
+    ]
+   },
+   "note": "destinations panel; place organ icons or markers at the spots"
+  },
+  "slider_knob": {
+   "x": 110,
+   "y": 131,
+   "w": 7,
+   "h": 11
+  },
+  "slider_knob_pressed": {
+   "x": 118,
+   "y": 131,
+   "w": 7,
+   "h": 11
+  },
+  "resize_grip": {
+   "x": 126,
+   "y": 131,
+   "w": 9,
+   "h": 9
+  },
+  "playhead": {
+   "x": 136,
+   "y": 131,
+   "w": 7,
+   "h": 10
+  },
+  "mark_event": {
+   "x": 144,
+   "y": 131,
+   "w": 5,
+   "h": 7
+  },
+  "mark_action": {
+   "x": 150,
+   "y": 131,
+   "w": 5,
+   "h": 7
+  },
+  "mark_bookmark": {
+   "x": 156,
+   "y": 131,
+   "w": 5,
+   "h": 6
+  },
+  "mark_branch": {
+   "x": 162,
+   "y": 131,
+   "w": 5,
+   "h": 7
+  },
+  "mark_snapshot": {
+   "x": 168,
+   "y": 131,
+   "w": 5,
+   "h": 7
+  },
+  "node_alive": {
+   "x": 174,
+   "y": 131,
+   "w": 7,
+   "h": 7,
+   "tint_slots": {
+    "dark": 38,
+    "mid": 36,
+    "light": 34
+   }
+  },
+  "node_extinct": {
+   "x": 182,
+   "y": 131,
+   "w": 7,
+   "h": 7
+  },
+  "node_selected": {
+   "x": 190,
+   "y": 131,
+   "w": 9,
+   "h": 9
+  },
+  "node_hit": {
+   "x": 200,
+   "y": 131,
+   "w": 5,
+   "h": 5
+  },
+  "tile_cursor_16": {
+   "x": 206,
+   "y": 131,
+   "w": 16,
+   "h": 16
+  },
+  "tile_cursor_8": {
+   "x": 223,
+   "y": 131,
+   "w": 8,
+   "h": 8
+  },
+  "tile_trace_16": {
+   "x": 232,
+   "y": 131,
+   "w": 16,
+   "h": 16
+  },
+  "tile_trace_8": {
+   "x": 1,
+   "y": 196,
+   "w": 8,
+   "h": 8
+  },
+  "dash_h": {
+   "x": 10,
+   "y": 196,
+   "w": 8,
+   "h": 1
+  },
+  "dash_v": {
+   "x": 19,
+   "y": 196,
+   "w": 1,
+   "h": 8
+  },
+  "pip_on": {
+   "x": 21,
+   "y": 196,
+   "w": 5,
+   "h": 5
+  },
+  "pip_off": {
+   "x": 27,
+   "y": 196,
+   "w": 5,
+   "h": 5
+  }
+ },
+ "note": "'nine' lists 9-slice margins as left, top, right, bottom. 'tile' marks a repeating fill."
+}

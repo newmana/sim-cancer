@@ -1,0 +1,1351 @@
+{
+ "transparent_index": 0,
+ "colours": [
+  {
+   "index": 0,
+   "name": "none",
+   "hex": "#000000"
+  },
+  {
+   "index": 1,
+   "name": "black",
+   "hex": "#000000"
+  },
+  {
+   "index": 2,
+   "name": "white",
+   "hex": "#FFFFFF"
+  },
+  {
+   "index": 3,
+   "name": "face",
+   "hex": "#C6C6CA"
+  },
+  {
+   "index": 4,
+   "name": "hilite",
+   "hex": "#EBEBEF"
+  },
+  {
+   "index": 5,
+   "name": "shadow",
+   "hex": "#868A92"
+  },
+  {
+   "index": 6,
+   "name": "dark",
+   "hex": "#4D5159"
+  },
+  {
+   "index": 7,
+   "name": "desk",
+   "hex": "#2D3949"
+  },
+  {
+   "index": 8,
+   "name": "title",
+   "hex": "#59286D"
+  },
+  {
+   "index": 9,
+   "name": "title_hi",
+   "hex": "#8A51A2"
+  },
+  {
+   "index": 10,
+   "name": "title_off",
+   "hex": "#7D7D86"
+  },
+  {
+   "index": 11,
+   "name": "select",
+   "hex": "#F3CA4D"
+  },
+  {
+   "index": 12,
+   "name": "alert",
+   "hex": "#D75D00"
+  },
+  {
+   "index": 13,
+   "name": "ok",
+   "hex": "#0071B2"
+  },
+  {
+   "index": 14,
+   "name": "info",
+   "hex": "#55B2EB"
+  },
+  {
+   "index": 15,
+   "name": "paper",
+   "hex": "#FFFBEB"
+  },
+  {
+   "index": 16,
+   "name": "grey0",
+   "hex": "#101014"
+  },
+  {
+   "index": 17,
+   "name": "grey1",
+   "hex": "#202024"
+  },
+  {
+   "index": 18,
+   "name": "grey2",
+   "hex": "#2D2D31"
+  },
+  {
+   "index": 19,
+   "name": "grey3",
+   "hex": "#3D3D41"
+  },
+  {
+   "index": 20,
+   "name": "grey4",
+   "hex": "#4D4D51"
+  },
+  {
+   "index": 21,
+   "name": "grey5",
+   "hex": "#59595D"
+  },
+  {
+   "index": 22,
+   "name": "grey6",
+   "hex": "#69696D"
+  },
+  {
+   "index": 23,
+   "name": "grey7",
+   "hex": "#79797D"
+  },
+  {
+   "index": 24,
+   "name": "grey8",
+   "hex": "#86868A"
+  },
+  {
+   "index": 25,
+   "name": "grey9",
+   "hex": "#96969A"
+  },
+  {
+   "index": 26,
+   "name": "grey10",
+   "hex": "#A6A6AA"
+  },
+  {
+   "index": 27,
+   "name": "grey11",
+   "hex": "#B6B6BA"
+  },
+  {
+   "index": 28,
+   "name": "grey12",
+   "hex": "#C2C2C6"
+  },
+  {
+   "index": 29,
+   "name": "grey13",
+   "hex": "#D2D2D7"
+  },
+  {
+   "index": 30,
+   "name": "grey14",
+   "hex": "#E3E3E7"
+  },
+  {
+   "index": 31,
+   "name": "grey15",
+   "hex": "#EFEFF3"
+  },
+  {
+   "index": 32,
+   "name": "eos0",
+   "hex": "#FFF3F7"
+  },
+  {
+   "index": 33,
+   "name": "eos1",
+   "hex": "#FBE3EB"
+  },
+  {
+   "index": 34,
+   "name": "eos2",
+   "hex": "#F7CADB"
+  },
+  {
+   "index": 35,
+   "name": "eos3",
+   "hex": "#EFAEC6"
+  },
+  {
+   "index": 36,
+   "name": "eos4",
+   "hex": "#E792AE"
+  },
+  {
+   "index": 37,
+   "name": "eos5",
+   "hex": "#DB719A"
+  },
+  {
+   "index": 38,
+   "name": "eos6",
+   "hex": "#C6557D"
+  },
+  {
+   "index": 39,
+   "name": "eos7",
+   "hex": "#AA3D65"
+  },
+  {
+   "index": 40,
+   "name": "hem0",
+   "hex": "#E3D7EF"
+  },
+  {
+   "index": 41,
+   "name": "hem1",
+   "hex": "#C2AEDF"
+  },
+  {
+   "index": 42,
+   "name": "hem2",
+   "hex": "#9E82C6"
+  },
+  {
+   "index": 43,
+   "name": "hem3",
+   "hex": "#7959AA"
+  },
+  {
+   "index": 44,
+   "name": "hem4",
+   "hex": "#55398A"
+  },
+  {
+   "index": 45,
+   "name": "hem5",
+   "hex": "#392061"
+  },
+  {
+   "index": 46,
+   "name": "hem6",
+   "hex": "#201041"
+  },
+  {
+   "index": 47,
+   "name": "bm",
+   "hex": "#AE2079"
+  },
+  {
+   "index": 48,
+   "name": "bm_dk",
+   "hex": "#7D1459"
+  },
+  {
+   "index": 49,
+   "name": "blood0",
+   "hex": "#EF6959"
+  },
+  {
+   "index": 50,
+   "name": "blood1",
+   "hex": "#D23931"
+  },
+  {
+   "index": 51,
+   "name": "blood2",
+   "hex": "#9E2020"
+  },
+  {
+   "index": 52,
+   "name": "blood3",
+   "hex": "#5D1014"
+  },
+  {
+   "index": 53,
+   "name": "lymph0",
+   "hex": "#D7E7EB"
+  },
+  {
+   "index": 54,
+   "name": "lymph1",
+   "hex": "#9EC2CE"
+  },
+  {
+   "index": 55,
+   "name": "fat0",
+   "hex": "#FFFFF7"
+  },
+  {
+   "index": 56,
+   "name": "fat1",
+   "hex": "#F3EBD2"
+  },
+  {
+   "index": 57,
+   "name": "mus0",
+   "hex": "#E77D8E"
+  },
+  {
+   "index": 58,
+   "name": "mus1",
+   "hex": "#C25569"
+  },
+  {
+   "index": 59,
+   "name": "mus2",
+   "hex": "#96394D"
+  },
+  {
+   "index": 60,
+   "name": "air0",
+   "hex": "#F3F7FB"
+  },
+  {
+   "index": 61,
+   "name": "air1",
+   "hex": "#DBE7EF"
+  },
+  {
+   "index": 62,
+   "name": "nec0",
+   "hex": "#9A8E7D"
+  },
+  {
+   "index": 63,
+   "name": "nec1",
+   "hex": "#5D5549"
+  },
+  {
+   "index": 64,
+   "name": "cd8_d",
+   "hex": "#003169"
+  },
+  {
+   "index": 65,
+   "name": "cd8",
+   "hex": "#0071B2"
+  },
+  {
+   "index": 66,
+   "name": "cd8_l",
+   "hex": "#9ECEEF"
+  },
+  {
+   "index": 67,
+   "name": "nk_d",
+   "hex": "#005945"
+  },
+  {
+   "index": 68,
+   "name": "nk",
+   "hex": "#009E71"
+  },
+  {
+   "index": 69,
+   "name": "nk_l",
+   "hex": "#9EE3CE"
+  },
+  {
+   "index": 70,
+   "name": "mac_d",
+   "hex": "#793500"
+  },
+  {
+   "index": 71,
+   "name": "mac",
+   "hex": "#D75D00"
+  },
+  {
+   "index": 72,
+   "name": "mac_l",
+   "hex": "#F7C29E"
+  },
+  {
+   "index": 73,
+   "name": "treg_d",
+   "hex": "#6D3959"
+  },
+  {
+   "index": 74,
+   "name": "treg",
+   "hex": "#CA79A6"
+  },
+  {
+   "index": 75,
+   "name": "treg_l",
+   "hex": "#F3CEE3"
+  },
+  {
+   "index": 76,
+   "name": "dc_d",
+   "hex": "#1C5D86"
+  },
+  {
+   "index": 77,
+   "name": "dc",
+   "hex": "#55B2EB"
+  },
+  {
+   "index": 78,
+   "name": "dc_l",
+   "hex": "#CEEBFB"
+  },
+  {
+   "index": 79,
+   "name": "neu_d",
+   "hex": "#796900"
+  },
+  {
+   "index": 80,
+   "name": "neu",
+   "hex": "#EFE341"
+  },
+  {
+   "index": 81,
+   "name": "neu_l",
+   "hex": "#FBF7B6"
+  },
+  {
+   "index": 82,
+   "name": "sen",
+   "hex": "#41A6A2"
+  },
+  {
+   "index": 83,
+   "name": "sen_l",
+   "hex": "#BEE7DF"
+  },
+  {
+   "index": 84,
+   "name": "caf",
+   "hex": "#C6612D"
+  },
+  {
+   "index": 85,
+   "name": "rep",
+   "hex": "#5D9E8A"
+  },
+  {
+   "index": 86,
+   "name": "exh",
+   "hex": "#8692AA"
+  },
+  {
+   "index": 87,
+   "name": "flash",
+   "hex": "#FFEF79"
+  },
+  {
+   "index": 88,
+   "name": "clone0_d",
+   "hex": "#795100"
+  },
+  {
+   "index": 89,
+   "name": "clone0",
+   "hex": "#E79E00"
+  },
+  {
+   "index": 90,
+   "name": "clone0_l",
+   "hex": "#FFDF96"
+  },
+  {
+   "index": 91,
+   "name": "clone1_d",
+   "hex": "#245979"
+  },
+  {
+   "index": 92,
+   "name": "clone1",
+   "hex": "#55B2EB"
+  },
+  {
+   "index": 93,
+   "name": "clone1_l",
+   "hex": "#BAE7FF"
+  },
+  {
+   "index": 94,
+   "name": "clone2_d",
+   "hex": "#00513D"
+  },
+  {
+   "index": 95,
+   "name": "clone2",
+   "hex": "#009E71"
+  },
+  {
+   "index": 96,
+   "name": "clone2_l",
+   "hex": "#86E3CA"
+  },
+  {
+   "index": 97,
+   "name": "clone3_d",
+   "hex": "#7D7518"
+  },
+  {
+   "index": 98,
+   "name": "clone3",
+   "hex": "#EFE341"
+  },
+  {
+   "index": 99,
+   "name": "clone3_l",
+   "hex": "#FFFBB2"
+  },
+  {
+   "index": 100,
+   "name": "clone4_d",
+   "hex": "#003D5D"
+  },
+  {
+   "index": 101,
+   "name": "clone4",
+   "hex": "#0071B2"
+  },
+  {
+   "index": 102,
+   "name": "clone4_l",
+   "hex": "#92D7FF"
+  },
+  {
+   "index": 103,
+   "name": "clone5_d",
+   "hex": "#6D3100"
+  },
+  {
+   "index": 104,
+   "name": "clone5",
+   "hex": "#D75D00"
+  },
+  {
+   "index": 105,
+   "name": "clone5_l",
+   "hex": "#FFC296"
+  },
+  {
+   "index": 106,
+   "name": "clone6_d",
+   "hex": "#693955"
+  },
+  {
+   "index": 107,
+   "name": "clone6",
+   "hex": "#CA79A6"
+  },
+  {
+   "index": 108,
+   "name": "clone6_l",
+   "hex": "#FFD2EB"
+  },
+  {
+   "index": 109,
+   "name": "clone7_d",
+   "hex": "#353535"
+  },
+  {
+   "index": 110,
+   "name": "clone7",
+   "hex": "#656565"
+  },
+  {
+   "index": 111,
+   "name": "clone7_l",
+   "hex": "#9E9E9E"
+  },
+  {
+   "index": 112,
+   "name": "clone8_d",
+   "hex": "#866D35"
+  },
+  {
+   "index": 113,
+   "name": "clone8",
+   "hex": "#FFD271"
+  },
+  {
+   "index": 114,
+   "name": "clone8_l",
+   "hex": "#FFEFC2"
+  },
+  {
+   "index": 115,
+   "name": "clone9_d",
+   "hex": "#517186"
+  },
+  {
+   "index": 116,
+   "name": "clone9",
+   "hex": "#A6DFFF"
+  },
+  {
+   "index": 117,
+   "name": "clone9_l",
+   "hex": "#DBF3FF"
+  },
+  {
+   "index": 118,
+   "name": "clone10_d",
+   "hex": "#286955"
+  },
+  {
+   "index": 119,
+   "name": "clone10",
+   "hex": "#59C6AA"
+  },
+  {
+   "index": 120,
+   "name": "clone10_l",
+   "hex": "#C2FFEF"
+  },
+  {
+   "index": 121,
+   "name": "clone11_d",
+   "hex": "#868249"
+  },
+  {
+   "index": 122,
+   "name": "clone11",
+   "hex": "#FFF79A"
+  },
+  {
+   "index": 123,
+   "name": "clone11_l",
+   "hex": "#FFFBD2"
+  },
+  {
+   "index": 124,
+   "name": "clone12_d",
+   "hex": "#2D5971"
+  },
+  {
+   "index": 125,
+   "name": "clone12",
+   "hex": "#65B2DF"
+  },
+  {
+   "index": 126,
+   "name": "clone12_l",
+   "hex": "#C2EBFF"
+  },
+  {
+   "index": 127,
+   "name": "clone13_d",
+   "hex": "#865935"
+  },
+  {
+   "index": 128,
+   "name": "clone13",
+   "hex": "#FFB271"
+  },
+  {
+   "index": 129,
+   "name": "clone13_l",
+   "hex": "#FFDFC2"
+  },
+  {
+   "index": 130,
+   "name": "clone14_d",
+   "hex": "#826175"
+  },
+  {
+   "index": 131,
+   "name": "clone14",
+   "hex": "#FBC2E3"
+  },
+  {
+   "index": 132,
+   "name": "clone14_l",
+   "hex": "#FFE7F3"
+  },
+  {
+   "index": 133,
+   "name": "clone15_d",
+   "hex": "#494949"
+  },
+  {
+   "index": 134,
+   "name": "clone15",
+   "hex": "#8A8A8A"
+  },
+  {
+   "index": 135,
+   "name": "clone15_l",
+   "hex": "#CACACA"
+  },
+  {
+   "index": 136,
+   "name": "clone16_d",
+   "hex": "#493500"
+  },
+  {
+   "index": 137,
+   "name": "clone16",
+   "hex": "#8E6100"
+  },
+  {
+   "index": 138,
+   "name": "clone16_l",
+   "hex": "#D2B679"
+  },
+  {
+   "index": 139,
+   "name": "clone17_d",
+   "hex": "#18394D"
+  },
+  {
+   "index": 140,
+   "name": "clone17",
+   "hex": "#357192"
+  },
+  {
+   "index": 141,
+   "name": "clone17_l",
+   "hex": "#9ABED2"
+  },
+  {
+   "index": 142,
+   "name": "clone18_d",
+   "hex": "#003524"
+  },
+  {
+   "index": 143,
+   "name": "clone18",
+   "hex": "#006149"
+  },
+  {
+   "index": 144,
+   "name": "clone18_l",
+   "hex": "#599A86"
+  },
+  {
+   "index": 145,
+   "name": "clone19_d",
+   "hex": "#4D4910"
+  },
+  {
+   "index": 146,
+   "name": "clone19",
+   "hex": "#968E28"
+  },
+  {
+   "index": 147,
+   "name": "clone19_l",
+   "hex": "#DBD296"
+  },
+  {
+   "index": 148,
+   "name": "oxygen0",
+   "hex": "#0C0824"
+  },
+  {
+   "index": 149,
+   "name": "oxygen1",
+   "hex": "#1C1449"
+  },
+  {
+   "index": 150,
+   "name": "oxygen2",
+   "hex": "#311C69"
+  },
+  {
+   "index": 151,
+   "name": "oxygen3",
+   "hex": "#51247D"
+  },
+  {
+   "index": 152,
+   "name": "oxygen4",
+   "hex": "#792D86"
+  },
+  {
+   "index": 153,
+   "name": "oxygen5",
+   "hex": "#A22D71"
+  },
+  {
+   "index": 154,
+   "name": "oxygen6",
+   "hex": "#C6395D"
+  },
+  {
+   "index": 155,
+   "name": "oxygen7",
+   "hex": "#DF4945"
+  },
+  {
+   "index": 156,
+   "name": "oxygen8",
+   "hex": "#EF6955"
+  },
+  {
+   "index": 157,
+   "name": "oxygen9",
+   "hex": "#FB9275"
+  },
+  {
+   "index": 158,
+   "name": "oxygen10",
+   "hex": "#FFBA9E"
+  },
+  {
+   "index": 159,
+   "name": "oxygen11",
+   "hex": "#FFDFCA"
+  },
+  {
+   "index": 160,
+   "name": "nutrients0",
+   "hex": "#FFFBDF"
+  },
+  {
+   "index": 161,
+   "name": "nutrients1",
+   "hex": "#FBEBB2"
+  },
+  {
+   "index": 162,
+   "name": "nutrients2",
+   "hex": "#F7DF82"
+  },
+  {
+   "index": 163,
+   "name": "nutrients3",
+   "hex": "#EFCA5D"
+  },
+  {
+   "index": 164,
+   "name": "nutrients4",
+   "hex": "#E3B239"
+  },
+  {
+   "index": 165,
+   "name": "nutrients5",
+   "hex": "#D29A24"
+  },
+  {
+   "index": 166,
+   "name": "nutrients6",
+   "hex": "#B67D20"
+  },
+  {
+   "index": 167,
+   "name": "nutrients7",
+   "hex": "#9E6918"
+  },
+  {
+   "index": 168,
+   "name": "nutrients8",
+   "hex": "#825514"
+  },
+  {
+   "index": 169,
+   "name": "nutrients9",
+   "hex": "#65410C"
+  },
+  {
+   "index": 170,
+   "name": "nutrients10",
+   "hex": "#492D08"
+  },
+  {
+   "index": 171,
+   "name": "nutrients11",
+   "hex": "#2D1C04"
+  },
+  {
+   "index": 172,
+   "name": "acidity0",
+   "hex": "#F3F7E3"
+  },
+  {
+   "index": 173,
+   "name": "acidity1",
+   "hex": "#E7F3B2"
+  },
+  {
+   "index": 174,
+   "name": "acidity2",
+   "hex": "#DFEF86"
+  },
+  {
+   "index": 175,
+   "name": "acidity3",
+   "hex": "#CEE35D"
+  },
+  {
+   "index": 176,
+   "name": "acidity4",
+   "hex": "#BAD739"
+  },
+  {
+   "index": 177,
+   "name": "acidity5",
+   "hex": "#A6C224"
+  },
+  {
+   "index": 178,
+   "name": "acidity6",
+   "hex": "#8EAA18"
+  },
+  {
+   "index": 179,
+   "name": "acidity7",
+   "hex": "#759214"
+  },
+  {
+   "index": 180,
+   "name": "acidity8",
+   "hex": "#617910"
+  },
+  {
+   "index": 181,
+   "name": "acidity9",
+   "hex": "#49610C"
+  },
+  {
+   "index": 182,
+   "name": "acidity10",
+   "hex": "#354908"
+  },
+  {
+   "index": 183,
+   "name": "acidity11",
+   "hex": "#243104"
+  },
+  {
+   "index": 184,
+   "name": "pressure0",
+   "hex": "#F3F3F7"
+  },
+  {
+   "index": 185,
+   "name": "pressure1",
+   "hex": "#DBDFEB"
+  },
+  {
+   "index": 186,
+   "name": "pressure2",
+   "hex": "#C6CADB"
+  },
+  {
+   "index": 187,
+   "name": "pressure3",
+   "hex": "#AAAECA"
+  },
+  {
+   "index": 188,
+   "name": "pressure4",
+   "hex": "#8A92B6"
+  },
+  {
+   "index": 189,
+   "name": "pressure5",
+   "hex": "#7179A2"
+  },
+  {
+   "index": 190,
+   "name": "pressure6",
+   "hex": "#5D6192"
+  },
+  {
+   "index": 191,
+   "name": "pressure7",
+   "hex": "#494D82"
+  },
+  {
+   "index": 192,
+   "name": "pressure8",
+   "hex": "#39396D"
+  },
+  {
+   "index": 193,
+   "name": "pressure9",
+   "hex": "#282859"
+  },
+  {
+   "index": 194,
+   "name": "pressure10",
+   "hex": "#1C1C45"
+  },
+  {
+   "index": 195,
+   "name": "pressure11",
+   "hex": "#101031"
+  },
+  {
+   "index": 196,
+   "name": "supply0",
+   "hex": "#FFEFEF"
+  },
+  {
+   "index": 197,
+   "name": "supply1",
+   "hex": "#FBD7D7"
+  },
+  {
+   "index": 198,
+   "name": "supply2",
+   "hex": "#F7BEBA"
+  },
+  {
+   "index": 199,
+   "name": "supply3",
+   "hex": "#F39A96"
+  },
+  {
+   "index": 200,
+   "name": "supply4",
+   "hex": "#EB716D"
+  },
+  {
+   "index": 201,
+   "name": "supply5",
+   "hex": "#DF4D51"
+  },
+  {
+   "index": 202,
+   "name": "supply6",
+   "hex": "#CA2D39"
+  },
+  {
+   "index": 203,
+   "name": "supply7",
+   "hex": "#B61428"
+  },
+  {
+   "index": 204,
+   "name": "supply8",
+   "hex": "#9A1024"
+  },
+  {
+   "index": 205,
+   "name": "supply9",
+   "hex": "#7D0C1C"
+  },
+  {
+   "index": 206,
+   "name": "supply10",
+   "hex": "#5D0818"
+  },
+  {
+   "index": 207,
+   "name": "supply11",
+   "hex": "#3D0410"
+  },
+  {
+   "index": 208,
+   "name": "angio0",
+   "hex": "#FBEFFB"
+  },
+  {
+   "index": 209,
+   "name": "angio1",
+   "hex": "#F7D2F3"
+  },
+  {
+   "index": 210,
+   "name": "angio2",
+   "hex": "#F3B6E7"
+  },
+  {
+   "index": 211,
+   "name": "angio3",
+   "hex": "#EB92DB"
+  },
+  {
+   "index": 212,
+   "name": "angio4",
+   "hex": "#DF69CE"
+  },
+  {
+   "index": 213,
+   "name": "angio5",
+   "hex": "#CE45BA"
+  },
+  {
+   "index": 214,
+   "name": "angio6",
+   "hex": "#B628A2"
+  },
+  {
+   "index": 215,
+   "name": "angio7",
+   "hex": "#9E148E"
+  },
+  {
+   "index": 216,
+   "name": "angio8",
+   "hex": "#7D1079"
+  },
+  {
+   "index": 217,
+   "name": "angio9",
+   "hex": "#610C61"
+  },
+  {
+   "index": 218,
+   "name": "angio10",
+   "hex": "#450849"
+  },
+  {
+   "index": 219,
+   "name": "angio11",
+   "hex": "#280431"
+  },
+  {
+   "index": 220,
+   "name": "growth0",
+   "hex": "#F3FBEB"
+  },
+  {
+   "index": 221,
+   "name": "growth1",
+   "hex": "#DBEFCA"
+  },
+  {
+   "index": 222,
+   "name": "growth2",
+   "hex": "#C2E7A6"
+  },
+  {
+   "index": 223,
+   "name": "growth3",
+   "hex": "#A2DB86"
+  },
+  {
+   "index": 224,
+   "name": "growth4",
+   "hex": "#82CA65"
+  },
+  {
+   "index": 225,
+   "name": "growth5",
+   "hex": "#61B651"
+  },
+  {
+   "index": 226,
+   "name": "growth6",
+   "hex": "#419E41"
+  },
+  {
+   "index": 227,
+   "name": "growth7",
+   "hex": "#288A35"
+  },
+  {
+   "index": 228,
+   "name": "growth8",
+   "hex": "#1C7128"
+  },
+  {
+   "index": 229,
+   "name": "growth9",
+   "hex": "#105920"
+  },
+  {
+   "index": 230,
+   "name": "growth10",
+   "hex": "#0C4118"
+  },
+  {
+   "index": 231,
+   "name": "growth11",
+   "hex": "#042810"
+  },
+  {
+   "index": 232,
+   "name": "inflam0",
+   "hex": "#FFF7DB"
+  },
+  {
+   "index": 233,
+   "name": "inflam1",
+   "hex": "#FFEBAA"
+  },
+  {
+   "index": 234,
+   "name": "inflam2",
+   "hex": "#FFDB75"
+  },
+  {
+   "index": 235,
+   "name": "inflam3",
+   "hex": "#FFC24D"
+  },
+  {
+   "index": 236,
+   "name": "inflam4",
+   "hex": "#FFA62D"
+  },
+  {
+   "index": 237,
+   "name": "inflam5",
+   "hex": "#F7861C"
+  },
+  {
+   "index": 238,
+   "name": "inflam6",
+   "hex": "#EF651C"
+  },
+  {
+   "index": 239,
+   "name": "inflam7",
+   "hex": "#DB4518"
+  },
+  {
+   "index": 240,
+   "name": "inflam8",
+   "hex": "#BE2D14"
+  },
+  {
+   "index": 241,
+   "name": "inflam9",
+   "hex": "#9E1810"
+  },
+  {
+   "index": 242,
+   "name": "inflam10",
+   "hex": "#75100C"
+  },
+  {
+   "index": 243,
+   "name": "inflam11",
+   "hex": "#490808"
+  },
+  {
+   "index": 244,
+   "name": "immune0",
+   "hex": "#EFF7FB"
+  },
+  {
+   "index": 245,
+   "name": "immune1",
+   "hex": "#D2E7F7"
+  },
+  {
+   "index": 246,
+   "name": "immune2",
+   "hex": "#B2D7F3"
+  },
+  {
+   "index": 247,
+   "name": "immune3",
+   "hex": "#8EBEEF"
+  },
+  {
+   "index": 248,
+   "name": "immune4",
+   "hex": "#69A6E7"
+  },
+  {
+   "index": 249,
+   "name": "immune5",
+   "hex": "#4D8EDB"
+  },
+  {
+   "index": 250,
+   "name": "immune6",
+   "hex": "#3571CA"
+  },
+  {
+   "index": 251,
+   "name": "immune7",
+   "hex": "#2059B6"
+  },
+  {
+   "index": 252,
+   "name": "immune8",
+   "hex": "#18499E"
+  },
+  {
+   "index": 253,
+   "name": "immune9",
+   "hex": "#103582"
+  },
+  {
+   "index": 254,
+   "name": "immune10",
+   "hex": "#0C2461"
+  },
+  {
+   "index": 255,
+   "name": "immune11",
+   "hex": "#04143D"
+  }
+ ],
+ "blocks": {
+  "interface": [
+   0,
+   15
+  ],
+  "greys": [
+   16,
+   31
+  ],
+  "tissue": [
+   32,
+   63
+  ],
+  "cells": [
+   64,
+   87
+  ],
+  "clones": [
+   88,
+   147
+  ],
+  "layers": [
+   148,
+   255
+  ]
+ },
+ "layers": {
+  "oxygen": [
+   148,
+   159
+  ],
+  "nutrients": [
+   160,
+   171
+  ],
+  "acidity": [
+   172,
+   183
+  ],
+  "pressure": [
+   184,
+   195
+  ],
+  "supply": [
+   196,
+   207
+  ],
+  "angio": [
+   208,
+   219
+  ],
+  "growth": [
+   220,
+   231
+  ],
+  "inflam": [
+   232,
+   243
+  ],
+  "immune": [
+   244,
+   255
+  ]
+ },
+ "clone_count": 20,
+ "ramp_steps": 12
+}

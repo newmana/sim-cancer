@@ -1,0 +1,115 @@
+{
+ "image": "cursors.png",
+ "frames": {
+  "cursor_arrow": {
+   "x": 0,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    0,
+    0
+   ]
+  },
+  "cursor_hand": {
+   "x": 16,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    7,
+    7
+   ]
+  },
+  "cursor_examine": {
+   "x": 32,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    6,
+    6
+   ]
+  },
+  "cursor_crosshair": {
+   "x": 48,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    7,
+    7
+   ]
+  },
+  "cursor_wait": {
+   "x": 64,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    6,
+    7
+   ]
+  },
+  "cursor_text": {
+   "x": 80,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    3,
+    8
+   ]
+  },
+  "cursor_no": {
+   "x": 96,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    7,
+    7
+   ]
+  },
+  "cursor_biopsy": {
+   "x": 112,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    0,
+    15
+   ]
+  },
+  "cursor_trace": {
+   "x": 128,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    0,
+    0
+   ]
+  },
+  "cursor_measure": {
+   "x": 144,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    0,
+    0
+   ]
+  },
+  "cursor_paint": {
+   "x": 160,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "hotspot": [
+    2,
+    13
+   ]
+  }
+ }
+}

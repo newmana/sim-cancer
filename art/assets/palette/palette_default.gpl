@@ -1,0 +1,260 @@
+GIMP Palette
+Name: Tape of Cancer (default)
+Columns: 16
+#
+  0   0   0	none
+  0   0   0	black
+255 255 255	white
+198 198 202	face
+235 235 239	hilite
+134 138 146	shadow
+ 77  81  89	dark
+ 45  57  73	desk
+ 89  40 109	title
+138  81 162	title_hi
+125 125 134	title_off
+243 202  77	select
+206  49  45	alert
+ 49 158  85	ok
+ 49 109 206	info
+255 251 235	paper
+ 16  16  20	grey0
+ 32  32  36	grey1
+ 45  45  49	grey2
+ 61  61  65	grey3
+ 77  77  81	grey4
+ 89  89  93	grey5
+105 105 109	grey6
+121 121 125	grey7
+134 134 138	grey8
+150 150 154	grey9
+166 166 170	grey10
+182 182 186	grey11
+194 194 198	grey12
+210 210 215	grey13
+227 227 231	grey14
+239 239 243	grey15
+255 243 247	eos0
+251 227 235	eos1
+247 202 219	eos2
+239 174 198	eos3
+231 146 174	eos4
+219 113 154	eos5
+198  85 125	eos6
+170  61 101	eos7
+227 215 239	hem0
+194 174 223	hem1
+158 130 198	hem2
+121  89 170	hem3
+ 85  57 138	hem4
+ 57  32  97	hem5
+ 32  16  65	hem6
+174  32 121	bm
+125  20  89	bm_dk
+239 105  89	blood0
+210  57  49	blood1
+158  32  32	blood2
+ 93  16  20	blood3
+215 231 235	lymph0
+158 194 206	lymph1
+255 255 247	fat0
+243 235 210	fat1
+231 125 142	mus0
+194  85 105	mus1
+150  57  77	mus2
+243 247 251	air0
+219 231 239	air1
+154 142 125	nec0
+ 93  85  73	nec1
+ 20  53 121	cd8_d
+ 45  93 194	cd8
+142 178 243	cd8_l
+ 12  89  93	nk_d
+ 24 162 162	nk
+142 227 219	nk_l
+121  61  12	mac_d
+219 130  36	mac
+247 202 138	mac_l
+ 93  20 113	treg_d
+174  61 198	treg
+231 166 239	treg_l
+ 32  89  28	dc_d
+ 69 166  61	dc
+178 227 154	dc_l
+105  89   0	neu_d
+215 186  28	neu
+247 235 154	neu_l
+ 65 166 162	sen
+190 231 223	sen_l
+198  97  45	caf
+ 93 158 138	rep
+134 146 170	exh
+255 239 121	flash
+ 16  77 117	clone0_d
+ 45 154 231	clone0
+170 219 255	clone0_l
+ 97  69  32	clone1_d
+190 142  73	clone1
+255 227 190	clone1_l
+ 16 117  40	clone2_d
+ 45 231  93	clone2
+170 255 190	clone2_l
+ 69  32  97	clone3_d
+142  73 190	clone3
+227 190 255	clone3_l
+117 109  16	clone4_d
+231 215  45	clone4
+255 247 170	clone4_l
+ 32  97  97	clone5_d
+ 73 190 190	clone5
+190 255 255	clone5_l
+117  40  16	clone6_d
+231  93  45	clone6
+255 190 170	clone6_l
+ 32  32  97	clone7_d
+ 73  73 190	clone7
+190 190 255	clone7_l
+ 57 117  16	clone8_d
+121 231  45	clone8
+206 255 170	clone8_l
+ 97  32  85	clone9_d
+190  73 170	clone9
+255 190 243	clone9_l
+ 16 117  85	clone10_d
+ 45 231 170	clone10
+170 255 227	clone10_l
+ 97  32  32	clone11_d
+190  73  73	clone11
+255 190 190	clone11_l
+ 16  49 117	clone12_d
+ 45 105 231	clone12
+170 198 255	clone12_l
+ 81  97  32	clone13_d
+158 190  73	clone13
+239 255 190	clone13_l
+101  16 117	clone14_d
+198  45 231	clone14
+239 170 255	clone14_l
+ 36  97  32	clone15_d
+ 81 190  73	clone15
+194 255 190	clone15_l
+117  57  16	clone16_d
+231 121  45	clone16
+255 206 170	clone16_l
+ 32  81  97	clone17_d
+ 73 158 190	clone17
+190 239 255	clone17_l
+ 40  16 117	clone18_d
+ 93  45 231	clone18
+190 170 255	clone18_l
+ 97  32  53	clone19_d
+190  73 109	clone19
+255 190 210	clone19_l
+ 12   8  36	oxygen0
+ 28  20  73	oxygen1
+ 49  28 105	oxygen2
+ 81  36 125	oxygen3
+121  45 134	oxygen4
+162  45 113	oxygen5
+198  57  93	oxygen6
+223  73  69	oxygen7
+239 105  85	oxygen8
+251 146 117	oxygen9
+255 186 158	oxygen10
+255 223 202	oxygen11
+255 251 223	nutrients0
+251 235 178	nutrients1
+247 223 130	nutrients2
+239 202  93	nutrients3
+227 178  57	nutrients4
+210 154  36	nutrients5
+182 125  32	nutrients6
+158 105  24	nutrients7
+130  85  20	nutrients8
+101  65  12	nutrients9
+ 73  45   8	nutrients10
+ 45  28   4	nutrients11
+243 247 227	acidity0
+231 243 178	acidity1
+223 239 134	acidity2
+206 227  93	acidity3
+186 215  57	acidity4
+166 194  36	acidity5
+142 170  24	acidity6
+117 146  20	acidity7
+ 97 121  16	acidity8
+ 73  97  12	acidity9
+ 53  73   8	acidity10
+ 36  49   4	acidity11
+243 243 247	pressure0
+219 223 235	pressure1
+198 202 219	pressure2
+170 174 202	pressure3
+138 146 182	pressure4
+113 121 162	pressure5
+ 93  97 146	pressure6
+ 73  77 130	pressure7
+ 57  57 109	pressure8
+ 40  40  89	pressure9
+ 28  28  69	pressure10
+ 16  16  49	pressure11
+255 239 239	supply0
+251 215 215	supply1
+247 190 186	supply2
+243 154 150	supply3
+235 113 109	supply4
+223  77  81	supply5
+202  45  57	supply6
+182  20  40	supply7
+154  16  36	supply8
+125  12  28	supply9
+ 93   8  24	supply10
+ 61   4  16	supply11
+251 239 251	angio0
+247 210 243	angio1
+243 182 231	angio2
+235 146 219	angio3
+223 105 206	angio4
+206  69 186	angio5
+182  40 162	angio6
+158  20 142	angio7
+125  16 121	angio8
+ 97  12  97	angio9
+ 69   8  73	angio10
+ 40   4  49	angio11
+243 251 235	growth0
+219 239 202	growth1
+194 231 166	growth2
+162 219 134	growth3
+130 202 101	growth4
+ 97 182  81	growth5
+ 65 158  65	growth6
+ 40 138  53	growth7
+ 28 113  40	growth8
+ 16  89  32	growth9
+ 12  65  24	growth10
+  4  40  16	growth11
+255 247 219	inflam0
+255 235 170	inflam1
+255 219 117	inflam2
+255 194  77	inflam3
+255 166  45	inflam4
+247 134  28	inflam5
+239 101  28	inflam6
+219  69  24	inflam7
+190  45  20	inflam8
+158  24  16	inflam9
+117  16  12	inflam10
+ 73   8   8	inflam11
+239 247 251	immune0
+210 231 247	immune1
+178 215 243	immune2
+142 190 239	immune3
+105 166 231	immune4
+ 77 142 219	immune5
+ 53 113 202	immune6
+ 32  89 182	immune7
+ 24  73 158	immune8
+ 16  53 130	immune9
+ 12  36  97	immune10
+  4  20  61	immune11

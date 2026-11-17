@@ -1,0 +1,15 @@
+{
+ "image": "font_6x8.png",
+ "cell": [
+  6,
+  8
+ ],
+ "glyph": [
+  5,
+  8
+ ],
+ "per_row": 16,
+ "baseline_row": 6,
+ "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~µ×·—–°±≤≥→←↑↓…“”‘’•",
+ "note": "Ink is palette index 2 (white). Recolour by palette remap. Row 7 holds descenders."
+}

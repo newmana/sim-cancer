@@ -1,0 +1,947 @@
+{
+ "image": "icons_16.png",
+ "cell": [
+  16,
+  16
+ ],
+ "frames": {
+  "view_map": {
+   "x": 0,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_edit": {
+   "x": 16,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_layers": {
+   "x": 32,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_clone_tree": {
+   "x": 48,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_extinction_log": {
+   "x": 64,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_traits": {
+   "x": 80,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_history": {
+   "x": 96,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_examine": {
+   "x": 112,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_timeline": {
+   "x": 128,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_fate_chart": {
+   "x": 144,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_report": {
+   "x": 160,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_destinations": {
+   "x": 176,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "view_glossary": {
+   "x": 192,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "view"
+  },
+  "layer_structure": {
+   "x": 208,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_clone_identity": {
+   "x": 224,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_oxygen": {
+   "x": 240,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_acidity": {
+   "x": 0,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_nutrients": {
+   "x": 16,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_pressure": {
+   "x": 32,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_immune_density": {
+   "x": 48,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_blood_supply": {
+   "x": 64,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_growth_signal": {
+   "x": 80,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_inflammation": {
+   "x": 96,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "layer_angiogenic_signal": {
+   "x": 112,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "layer"
+  },
+  "time_pause": {
+   "x": 128,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "time"
+  },
+  "time_play": {
+   "x": 144,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "time"
+  },
+  "time_slow": {
+   "x": 160,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "time"
+  },
+  "time_fast": {
+   "x": 176,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "time"
+  },
+  "time_fastest": {
+   "x": 192,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "time"
+  },
+  "time_run_until": {
+   "x": 208,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "time"
+  },
+  "time_step": {
+   "x": 224,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "time"
+  },
+  "replay_rewind": {
+   "x": 240,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "group": "replay"
+  },
+  "replay_branch": {
+   "x": 0,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "replay"
+  },
+  "replay_compare": {
+   "x": 16,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "replay"
+  },
+  "replay_ensemble": {
+   "x": 32,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "replay"
+  },
+  "replay_hold": {
+   "x": 48,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "replay"
+  },
+  "replay_reroll": {
+   "x": 64,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "replay"
+  },
+  "replay_bookmark": {
+   "x": 80,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "replay"
+  },
+  "file_save": {
+   "x": 96,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "file"
+  },
+  "file_load": {
+   "x": 112,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "file"
+  },
+  "file_export": {
+   "x": 128,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "file"
+  },
+  "file_share_link": {
+   "x": 144,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "file"
+  },
+  "file_share_moment": {
+   "x": 160,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "file"
+  },
+  "file_share_start": {
+   "x": 176,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "file"
+  },
+  "file_export_data": {
+   "x": 192,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "file"
+  },
+  "file_snapshot": {
+   "x": 208,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "file"
+  },
+  "dice_layout": {
+   "x": 224,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "dice"
+  },
+  "dice_mutation": {
+   "x": 240,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "group": "dice"
+  },
+  "dice_fate": {
+   "x": 0,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "dice"
+  },
+  "dice_order": {
+   "x": 16,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "dice"
+  },
+  "dice_immune": {
+   "x": 32,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "dice"
+  },
+  "dice_host": {
+   "x": 48,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "dice"
+  },
+  "tool_biopsy": {
+   "x": 64,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "tool"
+  },
+  "tool_trace": {
+   "x": 80,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "tool"
+  },
+  "tool_measure": {
+   "x": 96,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "tool"
+  },
+  "tool_paint": {
+   "x": 112,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "tool"
+  },
+  "tool_paint_vessel": {
+   "x": 128,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "tool"
+  },
+  "tool_paint_thin_barrier": {
+   "x": 144,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "tool"
+  },
+  "tool_paint_clear": {
+   "x": 160,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "tool"
+  },
+  "event_mutate_here": {
+   "x": 176,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "event_wound": {
+   "x": 192,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "event_flare": {
+   "x": 208,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "event_exposure": {
+   "x": 224,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "event_pregnancy": {
+   "x": 240,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "event_menopause_hrt": {
+   "x": 0,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "event_quit_smoking": {
+   "x": 16,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "event_microbe": {
+   "x": 32,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "event_immune_suppression": {
+   "x": 48,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "event_screening": {
+   "x": 64,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "event"
+  },
+  "treat_surgery": {
+   "x": 80,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "treat"
+  },
+  "treat_chemotherapy": {
+   "x": 96,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "treat"
+  },
+  "treat_radiation": {
+   "x": 112,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "treat"
+  },
+  "treat_hormone_blocking": {
+   "x": 128,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "treat"
+  },
+  "treat_mrna_vaccine": {
+   "x": 144,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "treat"
+  },
+  "treat_pd1_blocker": {
+   "x": 160,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "treat"
+  },
+  "host_age": {
+   "x": 176,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_inherited_risk": {
+   "x": 192,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_smoking": {
+   "x": 208,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_alcohol": {
+   "x": 224,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_body_weight": {
+   "x": 240,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_diet": {
+   "x": 0,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_reproductive_history": {
+   "x": 16,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_exposures": {
+   "x": 32,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_gut_microbes": {
+   "x": 48,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_bowel_inflammation": {
+   "x": 64,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "host_immune_strength": {
+   "x": 80,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "host"
+  },
+  "panel_growth_niche": {
+   "x": 96,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "panel"
+  },
+  "panel_mutation": {
+   "x": 112,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "panel"
+  },
+  "panel_oxygen_vessels": {
+   "x": 128,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "panel"
+  },
+  "panel_metabolism_acid": {
+   "x": 144,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "panel"
+  },
+  "panel_pressure_barriers": {
+   "x": 160,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "panel"
+  },
+  "panel_immune": {
+   "x": 176,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "panel"
+  },
+  "panel_stroma_inflammation": {
+   "x": 192,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "panel"
+  },
+  "panel_treatment": {
+   "x": 208,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "panel"
+  },
+  "trait_signal_independence": {
+   "x": 224,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_brake_loss": {
+   "x": 240,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_death_resistance": {
+   "x": 0,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_immortality": {
+   "x": 16,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_angiogenic_switch": {
+   "x": 32,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_invasion": {
+   "x": 48,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_glycolysis": {
+   "x": 64,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_immune_evasion": {
+   "x": 80,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_instability": {
+   "x": 96,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_inflaming": {
+   "x": 112,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "trait_plasticity": {
+   "x": 128,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "trait"
+  },
+  "tissue_breast": {
+   "x": 144,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "tissue"
+  },
+  "tissue_colorectal": {
+   "x": 160,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "tissue"
+  },
+  "tissue_lung": {
+   "x": 176,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "tissue"
+  },
+  "mode_sandbox": {
+   "x": 192,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "mode"
+  },
+  "mode_scenario": {
+   "x": 208,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "mode"
+  },
+  "mode_random_start": {
+   "x": 224,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "mode"
+  },
+  "mode_expert": {
+   "x": 240,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "group": "mode"
+  },
+  "mode_rarity": {
+   "x": 0,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "mode"
+  },
+  "mode_sound_on": {
+   "x": 16,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "mode"
+  },
+  "mode_sound_off": {
+   "x": 32,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "mode"
+  },
+  "mode_palette": {
+   "x": 48,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "mode"
+  },
+  "mode_help": {
+   "x": 64,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "mode"
+  },
+  "cause_shed": {
+   "x": 80,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "cause"
+  },
+  "cause_drift": {
+   "x": 96,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "cause"
+  },
+  "cause_damage": {
+   "x": 112,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "cause"
+  },
+  "cause_no_oxygen": {
+   "x": 128,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "cause"
+  },
+  "cause_acid": {
+   "x": 144,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "cause"
+  },
+  "cause_immune_kill": {
+   "x": 160,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "cause"
+  },
+  "cause_treatment": {
+   "x": 176,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "cause"
+  },
+  "cause_detachment": {
+   "x": 192,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "cause"
+  },
+  "cause_senescence": {
+   "x": 208,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "cause"
+  },
+  "fate_nothing": {
+   "x": 224,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "fate"
+  },
+  "fate_contained": {
+   "x": 240,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "group": "fate"
+  },
+  "fate_invasive": {
+   "x": 0,
+   "y": 128,
+   "w": 16,
+   "h": 16,
+   "group": "fate"
+  },
+  "fate_escaped": {
+   "x": 16,
+   "y": 128,
+   "w": 16,
+   "h": 16,
+   "group": "fate"
+  },
+  "fate_cleared": {
+   "x": 32,
+   "y": 128,
+   "w": 16,
+   "h": 16,
+   "group": "fate"
+  },
+  "organ_bone": {
+   "x": 48,
+   "y": 128,
+   "w": 16,
+   "h": 16,
+   "group": "organ"
+  },
+  "organ_liver": {
+   "x": 64,
+   "y": 128,
+   "w": 16,
+   "h": 16,
+   "group": "organ"
+  },
+  "organ_brain": {
+   "x": 80,
+   "y": 128,
+   "w": 16,
+   "h": 16,
+   "group": "organ"
+  }
+ }
+}
