@@ -3,10 +3,12 @@ import { decodeTape, encodeTape } from '../src/core/codec';
 import { compileRules, validateRules } from '../src/core/rules';
 import { newTape, Sim } from '../src/core/sim';
 import {
-  BARRIER, CAUSE_OUTCOMPETED, DEBRIS, EPI, FAT, F_BARRIER_BED, LUMEN, N, NONE, STROMA, VESSEL, W,
+  BARRIER, CAUSE_NAMES, CAUSE_OUTCOMPETED, DEBRIS, EPI, FAT, F_BARRIER_BED, LUMEN, N, NONE, STROMA,
+  VESSEL, W,
 } from '../src/core/world';
 import { BENCH_RULES, DEFAULT_RARITY } from '../src/rules/bench';
 import { BREAST_RULES } from '../src/rules/breast';
+import { CAUSE_ICON, CAUSE_TEXT } from '../src/app/app';
 
 const fresh = (seed: number, rarity = DEFAULT_RARITY) => new Sim(BENCH_RULES, newTape(BENCH_RULES, seed, rarity));
 const run = (sim: Sim, ticks: number) => {
@@ -330,5 +332,18 @@ describe('the myoepithelial layer and getting out of the duct', () => {
     const r = breakout(['breast-protease', 'breast-invasive'], 1500);
     expect(r.outside).toBeGreaterThan(0);
     expect(r.escaped).toBeGreaterThan(0);
+  });
+});
+
+describe('the interface knows every cause', () => {
+  it('has an icon and a label for each one', () => {
+    // The extinction log draws by cause, and a missing icon throws on the first lineage lost
+    // to it. Adding a cause without telling the interface is otherwise easy to miss.
+    expect(CAUSE_ICON.length).toBe(CAUSE_NAMES.length);
+    expect(CAUSE_TEXT.length).toBe(CAUSE_NAMES.length);
+    for (let c = 1; c < CAUSE_NAMES.length; c++) {
+      expect(CAUSE_ICON[c], `icon for ${CAUSE_NAMES[c]}`).toBeTruthy();
+      expect(CAUSE_TEXT[c], `label for ${CAUSE_NAMES[c]}`).toBeTruthy();
+    }
   });
 });
