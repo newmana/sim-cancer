@@ -47,6 +47,7 @@ tape's timeline to rewind. Acting after a rewind starts a new branch.
 | Simulation core | `src/core` | Deterministic, no graphics, clock or storage. Integer maths; six seeded dice streams |
 | Rules-file format | `src/core/rules.ts`, [docs/rules-format.md](docs/rules-format.md) | Everything specific to a tissue is data |
 | Bench rules | `src/rules/bench.ts` | The placeholder rule set |
+| Breast rules | `src/rules/breast.ts` | The first tissue rules file |
 | Tape | `src/core/sim.ts`, `src/core/codec.ts` | Action log, snapshots, rewind, branch, text code |
 | Interface | `src/app` | A 640 x 480 indexed-colour screen drawn in code; runs headless too |
 | Graphics pack | `art` | Palette, font, tiles, sprites, icons, the title picture; drawn by scripts. See [art/README.md](art/README.md) |

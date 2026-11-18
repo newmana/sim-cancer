@@ -16,6 +16,7 @@ const MUTATION = rng.MUTATION;
 const ORDER = rng.ORDER;
 const BARRIER = wd.BARRIER;
 const CAUSE_CROWDED = wd.CAUSE_CROWDED;
+const CAUSE_OUTCOMPETED = wd.CAUSE_OUTCOMPETED;
 const CAUSE_OXYGEN = wd.CAUSE_OXYGEN;
 const CAUSE_REPLACED = wd.CAUSE_REPLACED;
 const CAUSE_SHED = wd.CAUSE_SHED;
@@ -30,6 +31,7 @@ const MOD_COUNT = wd.MOD_COUNT;
 const MOD_CROWD = wd.MOD_CROWD;
 const MOD_DIVIDE = wd.MOD_DIVIDE;
 const MOD_LOW_OXYGEN = wd.MOD_LOW_OXYGEN;
+const MOD_REPLACE = wd.MOD_REPLACE;
 const MOD_SHED = wd.MOD_SHED;
 const MOD_SPREAD = wd.MOD_SPREAD;
 const N = wd.N;
@@ -245,6 +247,31 @@ export function step(w: World, R: CompiledRules): void {
             // a thinner group of another lineage is pushed out
             removeGroup(w, j, CAUSE_CROWDED, false);
             dest = j;
+          } else if (pack[j] === pack[i]) {
+            // An equal neighbour of another lineage: the two contest the tile, and one of them
+            // loses a cell. At the base odds the contest is even, so ground changes hands both
+            // ways and neither lineage gains: that is drift. `replace` tilts it, which is how a
+            // clone wins ground without waiting for a neighbour to die of its own accord.
+            //
+            // The contest is between the two groups, so the defender's `replace` counts against
+            // the challenger's. That matters: a small clone is attacked from every side and only
+            // attacks from one, so odds that ignored the defender would leave it losing ground
+            // however strong it was. It also makes `replace` mean what Vermeulen (2013) measured,
+            // the chance of replacing the neighbour you are up against.
+            // The contest is decisive and symmetric: the loser gives up its tile, whichever
+            // side that is. Anything softer is biased towards whoever divides more often, and
+            // leaves a worn-down group to be finished off by the crowding rule above, which
+            // would put the wrong cause in the extinction log.
+            let odds = R.replaceBase + mods[m + MOD_REPLACE] - mods[lin[j] * MOD_COUNT + MOD_REPLACE];
+            if (odds < 0) odds = 0;
+            else if (odds > 1000000) odds = 1000000;
+            if (nextU32(dice, FATE) < Math.floor(odds * PPM)) {
+              removeGroup(w, j, CAUSE_OUTCOMPETED, false);
+              dest = j;
+            } else {
+              removeGroup(w, i, CAUSE_OUTCOMPETED, false);
+              continue; // the dividing group lost the contest and its tile with it
+            }
           }
         }
       }

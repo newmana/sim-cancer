@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { decodeTape, encodeTape } from '../src/core/codec';
 import { compileRules, validateRules } from '../src/core/rules';
 import { newTape, Sim } from '../src/core/sim';
-import { BARRIER, DEBRIS, EPI, LUMEN, N, NONE, VESSEL, W } from '../src/core/world';
+import { BARRIER, CAUSE_OUTCOMPETED, DEBRIS, EPI, LUMEN, N, NONE, VESSEL, W } from '../src/core/world';
 import { BENCH_RULES, DEFAULT_RARITY } from '../src/rules/bench';
 
 const fresh = (seed: number, rarity = DEFAULT_RARITY) => new Sim(BENCH_RULES, newTape(BENCH_RULES, seed, rarity));
@@ -42,7 +42,9 @@ describe('determinism', () => {
   });
 });
 
-const REFERENCE_HASH = '6f58d20d';
+// Re-pinned on purpose when biased drift landed: the contest changes how every replay unfolds,
+// and MOD_COUNT is part of the world hash. Both rules files went to version 2 in the same change.
+const REFERENCE_HASH = '6ad325dd';
 
 describe('tape', () => {
   it('rewinds and replays to the identical state', () => {
@@ -178,10 +180,65 @@ describe('layout and bench rules', () => {
     bad.cells.progenitor.normalPack = 9;
     bad.changes[1].mods = { speed: 3 } as never;
     bad.changes.push({ ...bad.changes[0] });
+    bad.replaceBase = 2000000;
     const problems = validateRules(bad);
     expect(problems.join('\n')).toMatch(/normalPack must be 1 to 4/);
     expect(problems.join('\n')).toMatch(/unknown modifier speed/);
     expect(problems.join('\n')).toMatch(/used twice/);
+    expect(problems.join('\n')).toMatch(/replaceBase must be a whole number/);
     expect(() => compileRules(bad)).toThrow(/not valid/);
+  });
+});
+
+describe('biased drift', () => {
+  // One clone, planted on the same tile of the same world, with and without the ability to win
+  // contests for a neighbour's tile. Everything else is held: same seed, same change, no other
+  // hits. The only difference is `replace`.
+  const planted = (replace: number, ticks: number) => {
+    const r = structuredClone(BENCH_RULES);
+    r.hits.perDivision = 0;
+    r.changes = r.changes.map((c) => (c.id === 'bench-none' ? { ...c, mods: { replace } } : c));
+    const sim = new Sim(r, newTape(r, 77, DEFAULT_RARITY));
+    run(sim, 200);
+    const i = firstLining(sim);
+    sim.act({ t: 0, a: 'hit', x: i % W, y: Math.floor(i / W), c: 'bench-none' });
+    const id = sim.world.lineages.count - 1;
+    run(sim, ticks);
+    const L = sim.world.lineages;
+    return { peak: L.peak[id], died: L.died[id] >= 0, cause: L.cause[id] };
+  };
+
+  it('lets a clone that wins contests take ground a neutral one cannot', () => {
+    const neutral = planted(0, 800);
+    const winner = planted(450000, 800);
+    expect(winner.peak).toBeGreaterThan(neutral.peak);
+  });
+
+  it('names outcompeted in the extinction log when a clone loses its ground', () => {
+    // The mirror of the test above: a clone the ordinary tissue beats at every contest is taken
+    // apart tile by tile, and the log has to say what killed it rather than blaming shedding.
+    const loser = planted(-450000, 800);
+    expect(loser.died).toBe(true);
+    expect(loser.cause).toBe(CAUSE_OUTCOMPETED);
+  });
+
+  it('moves no ground on average when the contest is even', () => {
+    // Drift, not selection: an even contest is still a contest, so a lone clone is usually lost
+    // rather than slowly growing. Checked over several plantings so one lucky run cannot pass it.
+    const plants = 5;
+    let lost = 0;
+    for (let k = 0; k < plants; k++) {
+      const r = structuredClone(BENCH_RULES);
+      r.hits.perDivision = 0;
+      r.changes = r.changes.map((c) => (c.id === 'bench-none' ? { ...c, mods: {} } : c));
+      const sim = new Sim(r, newTape(r, 90 + k, DEFAULT_RARITY));
+      run(sim, 200);
+      const i = firstLining(sim);
+      sim.act({ t: 0, a: 'hit', x: i % W, y: Math.floor(i / W), c: 'bench-none' });
+      const id = sim.world.lineages.count - 1;
+      run(sim, 600);
+      if (sim.world.lineages.tiles[id] <= 2) lost++;
+    }
+    expect(lost).toBeGreaterThanOrEqual(plants - 1);
   });
 });
