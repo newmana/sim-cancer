@@ -4,8 +4,8 @@
 
 import { below, LAYOUT } from './rng';
 import {
-  BARRIER, DIFFERENTIATED, EPI, FAT, FIBROBLAST, H, LUMEN, LYMPH, MEMBRANE, N, PROGENITOR, RESTING,
-  STROMA, VESSEL, W, World,
+  BARRIER, DIFFERENTIATED, EPI, F_BARRIER_BED, FAT, FIBROBLAST, H, LUMEN, LYMPH, MEMBRANE, N, PROGENITOR,
+  RESTING, STROMA, VESSEL, W, World,
 } from './world';
 
 interface Shape {
@@ -161,6 +161,7 @@ export function layoutBreast(w: World): void {
         w.struct[i] = EPI;
         w.type[i] = BARRIER;
         w.pack[i] = 2;
+        w.flags[i] |= F_BARRIER_BED; // myoepithelial ground: the layer returns here when it is breached
       } else if (d < 37) {
         w.struct[i] = MEMBRANE;
       } else {
@@ -203,6 +204,7 @@ export function layoutBreast(w: World): void {
         w.struct[i] = LUMEN;
         w.type[i] = 0;
         w.pack[i] = 0;
+        w.flags[i] &= ~F_BARRIER_BED; // hollowed out: no myoepithelial layer belongs here
       }
     }
   }
