@@ -17,7 +17,7 @@ import type { Rules } from '../core/rules';
 
 export const BREAST_RULES: Rules = {
   id: 'breast',
-  version: 2,
+  version: 3,
   tissue: 'breast',
   placeholder: false,
   layout: { generator: 'breast-duct-lobule' },
@@ -39,9 +39,11 @@ export const BREAST_RULES: Rules = {
     progenitor: { divide: 15000, shed: 4000, turnover: 400, normalPack: 2 },
     // Mature luminal cells: long-lived, rarely dividing, shed into the lumen.
     differentiated: { divide: 5000, shed: 4000, turnover: 400, normalPack: 2 },
-    // Myoepithelial cells. Long-lived, and the barrier a lesion has to cross. The engine draws
-    // them but does not let them act, so their rates are zero rather than small.
-    barrier: { divide: 0, shed: 0, turnover: 0, normalPack: 2 },
+    // Myoepithelial cells: the layer a lesion has to get through. They are long-lived and
+    // divide slowly, but they divide back into any stretch of their own bed that has been
+    // broken, so a breach closes again unless a lineage keeps opening it. An intact layer is
+    // a real barrier that maintains itself, which is why getting out is a race and not a step.
+    barrier: { divide: 7000, shed: 0, turnover: 120, normalPack: 2 },
   },
 
   // No vessel runs inside a duct, so cells in the lumen live on oxygen crossing the duct wall
@@ -74,7 +76,7 @@ export const BREAST_RULES: Rules = {
     {
       id: 'breast-passenger',
       label: 'passenger change (no effect)',
-      weight: 816,
+      weight: 792,
       mods: {},
     },
 
@@ -161,6 +163,27 @@ export const BREAST_RULES: Rules = {
       weight: 14,
       mods: { spread: 1 },
     },
+    // ---- getting out of the duct
+    {
+      // Proteases break down the myoepithelial layer and the basement membrane under it. On its
+      // own this opens a hole and nothing more: the cells still cannot live outside the duct,
+      // and the layer repairs itself wherever the clone is not actively working on it.
+      id: 'breast-protease',
+      label: 'proteases: wears down the layer around the duct',
+      weight: 14,
+      mods: { dissolve: 7000 },
+    },
+    {
+      // Surviving and growing in stroma is a separate step from making the hole, so this change
+      // on its own gets a clone nowhere: measured over four years it never leaves the duct,
+      // because the layer closes its own gaps faster than they appear. The route where the
+      // surroundings give way before the cells do needs a stroma that can act, which is listed
+      // as missing below.
+      id: 'breast-invasive',
+      label: 'invasive: lives and grows outside the duct',
+      weight: 10,
+      mods: { invade: 1, divide: 2000 },
+    },
     {
       // GATA3 keeps a luminal cell luminal. Mutated, cells stay in the dividing compartment
       // instead of maturing and leaving.
@@ -184,42 +207,51 @@ export const DEFAULT_RARITY = 3;
 // - Healthy tissue holds. With hits off, the lining settles at about 93% of its starting size
 //   within three years and stays there out to ten, with no debris and no second lineage.
 //   Contests never fire in healthy tissue, because all of it is one lineage.
+// - The myoepithelial layer keeps itself up. Punch sixty scattered holes in it and fifty are
+//   closed within a year, with no lineage involved. That is what makes getting out a race.
 // - Oxygen never stops healthy tissue. The lowest-supplied lined tile over the layout seeds the
 //   test suite uses is 368, above the `hypoxia` of 300.
 // - Most lineages fail. Over a 90-year life at the lifelike setting a run opens one or two
-//   lineages, the largest reaching one or two tiles, and loses all of them. At the compressed
-//   setting it opens about 60, of which the largest reaches 390 to 620 tiles, and at the
-//   frequent setting about 200, where the largest has run from 330 to 1,200.
+//   lineages, the largest reaching a tile or two, and loses all of them. At the compressed
+//   setting it opens about 60, of which the largest has run from 120 to 960 tiles, and at the
+//   frequent setting about 200, where the largest has run from 250 to 1,220.
 // - Stacking is what builds a lesion. One change is rarely enough: a group carrying anoikis
 //   resistance, TP53 loss and ERBB2 together passes 590 tiles in ten years and 2,600 in forty,
 //   and goes hypoxic and then necrotic at its centre on the way.
 // - The centre of a lesion runs out of oxygen. Measured on that grown lesion, 3% of its cells
 //   one tile in are below `hypoxia` and cannot divide, 15% three tiles in and 41% four tiles
 //   in, with debris where cells have died outright.
+// - Getting out takes both abilities and neither alone. Planted beside the layer and followed
+//   for four years, that same group with proteases opens holes in the layer and never leaves
+//   the duct; with the invasive change and no proteases it never leaves either, because the
+//   layer closes its gaps faster than they appear; with both it is in the stroma inside three
+//   years and at a vessel by day 1,178.
 //
-// `replace` is what makes the growth-signalling changes mean anything. Before the engine had
-// contests, a clone could only divide into a vacancy, so a faster-dividing group had to wait
-// for a neighbour to die of its own accord and PIK3CA, PTEN, ERBB2 and CCND1 behaved almost
-// like passengers. The values here are read off Vermeulen (2013), who measured a mutant stem
-// cell replacing its wild-type neighbour about 78 times in 100 against an even 50: a tilt of
-// 280,000 parts per million is the strongest single driver in that work, so the strongest
-// change here sits below it and the rest are scaled down from there. Planted on its own and
-// followed for ten years, a passenger is lost about half the time and never passes two tiles;
-// a clone with PIK3CA is lost a quarter of the time and reaches six; one with ERBB2 is not
-// lost at all and reaches thirty. A tilt on its own is still usually lost, which is the point
-// Vermeulen makes and the reason most lineages here end in the extinction log.
+// One thing this file cannot yet do, and it is worth knowing before anyone plays the sandbox
+// expecting a cancer. Across six 90-year runs, three at the compressed setting and three at
+// the frequent one, no lineage escaped on its own. Lesions reached 1,200 tiles and stayed in
+// their ducts. The reason is structural rather than a matter of weights: a clone has to be
+// touching the myoepithelial bed before proteases can do anything, and a clone that fills a
+// duct grows inwards into the lumen, away from it. Doubling the weights on the two invasion
+// changes did not produce a single escape, so they are left where the rest of the list put
+// them. Invasion is reachable by stacking changes deliberately, which is what the mutate tool
+// and the scenario starts are for, and it will want either a reason for clones to spread along
+// the lining or a stroma that can weaken the layer from the outside before it happens by itself.
 
 // Mechanisms this file needs and the engine does not have yet. Each wants its own modifier,
 // its own tests and an issue of its own before any change here can claim it.
 //
 // - Two hits for a tumour suppressor. TP53, PTEN, CDKN2A and the BRCA genes only count when
 //   both copies are gone, and an inherited first hit is what makes a carrier different.
+// - A stroma that acts. Fibroblasts should be able to weaken the myoepithelial layer from the
+//   outside, which is the DCIS route where the surroundings give way before the cells do, and
+//   the layer should answer to inflammation and to the immune cells around it.
+// - What happens after escape. The tick is recorded; where those cells would settle, and what
+//   the report shows for it, is still to build.
 // - Hormones. Oestrogen and progesterone drive the breast's growth signal; the menstrual
 //   cycle, pregnancy, menopause and HRT all move it, and hormone blocking is a treatment.
 // - Oncogene-induced senescence. A strong oncogene on its own should mostly stall a cell, so
 //   progression needs a brake to be lost as well.
-// - A barrier that can be dissolved. Without it there is no invasion: no clone here can cross
-//   the myoepithelial layer and the basement membrane, so every lesion stays in its duct.
 // - Immune cells. Neoantigens, killing, exhaustion, and the regulatory T cells and repair
 //   macrophages that make a dense infiltrate help a luminal tumour rather than fight it.
 // - Acidity, nutrients, pressure and new vessels. The glycolytic switch above should acidify

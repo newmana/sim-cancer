@@ -16,6 +16,7 @@ const MUTATION = rng.MUTATION;
 const ORDER = rng.ORDER;
 const BARRIER = wd.BARRIER;
 const CAUSE_CROWDED = wd.CAUSE_CROWDED;
+const CAUSE_DISSOLVED = wd.CAUSE_DISSOLVED;
 const CAUSE_OUTCOMPETED = wd.CAUSE_OUTCOMPETED;
 const CAUSE_OXYGEN = wd.CAUSE_OXYGEN;
 const CAUSE_REPLACED = wd.CAUSE_REPLACED;
@@ -24,12 +25,18 @@ const CAUSE_TURNOVER = wd.CAUSE_TURNOVER;
 const DEBRIS = wd.DEBRIS;
 const DIVIDING = wd.DIVIDING;
 const EPI = wd.EPI;
+const F_BARRIER_BED = wd.F_BARRIER_BED;
 const F_CLOSED = wd.F_CLOSED;
+const FAT = wd.FAT;
 const H = wd.H;
 const LUMEN = wd.LUMEN;
+const LYMPH = wd.LYMPH;
+const MEMBRANE = wd.MEMBRANE;
 const MOD_COUNT = wd.MOD_COUNT;
 const MOD_CROWD = wd.MOD_CROWD;
+const MOD_DISSOLVE = wd.MOD_DISSOLVE;
 const MOD_DIVIDE = wd.MOD_DIVIDE;
+const MOD_INVADE = wd.MOD_INVADE;
 const MOD_LOW_OXYGEN = wd.MOD_LOW_OXYGEN;
 const MOD_REPLACE = wd.MOD_REPLACE;
 const MOD_SHED = wd.MOD_SHED;
@@ -39,6 +46,7 @@ const NONE = wd.NONE;
 const OXYGEN_MAX = wd.OXYGEN_MAX;
 const PROGENITOR = wd.PROGENITOR;
 const RESTING = wd.RESTING;
+const STROMA = wd.STROMA;
 const VESSEL = wd.VESSEL;
 const W = wd.W;
 
@@ -147,6 +155,7 @@ export function step(w: World, R: CompiledRules): void {
   w.tick++;
   w.born.length = 0;
   w.closed.length = 0;
+  w.escapes.length = 0;
   relaxOxygen(w, R, R.sweeps);
 
   const dice = w.dice;
@@ -157,6 +166,8 @@ export function step(w: World, R: CompiledRules): void {
   const struct = w.struct;
   const oxygen = w.oxygen;
   const mods = w.lineages.mods;
+  const escaped = w.lineages.escaped;
+  const flags = w.flags;
   const hitThreshold = R.hit[w.rarity < R.hit.length ? w.rarity : R.hit.length - 1];
 
   // Visit every tile once, in an order that favours no direction: a random start and a stride
@@ -192,7 +203,39 @@ export function step(w: World, R: CompiledRules): void {
       }
     }
     if (state[i] === DIVIDING) state[i] = RESTING;
-    if (t === BARRIER) continue;
+
+    // Myoepithelial cells keep their own layer up. They turn over slowly and divide back into
+    // any stretch of their bed that has been broken, so a breach closes again unless something
+    // keeps opening it. They never shed, never contest and never leave the bed.
+    if (t === BARRIER) {
+      if (nextU32(dice, FATE) < R.turnover[BARRIER]) {
+        if (loseCell(w, i, CAUSE_TURNOVER)) continue;
+      }
+      if (ox < R.hypoxia - lowOx) continue;
+      const bdiv = R.divide[BARRIER];
+      if (bdiv <= 0 || nextU32(dice, FATE) >= Math.floor(bdiv * PPM)) continue;
+      if (pack[i] < R.normalPack[BARRIER] && pack[i] < 4) {
+        pack[i]++;
+        state[i] = DIVIDING;
+        continue;
+      }
+      const bx = i % W;
+      const by = (i - bx) / W;
+      const bdir = below(dice, FATE, 4);
+      let bj = -1;
+      if (bdir === 0 && by > 0) bj = i - W;
+      else if (bdir === 1 && bx < W - 1) bj = i + 1;
+      else if (bdir === 2 && by < H - 1) bj = i + W;
+      else if (bdir === 3 && bx > 0) bj = i - 1;
+      if (bj >= 0 && type[bj] === NONE && (flags[bj] & F_BARRIER_BED) !== 0) {
+        type[bj] = BARRIER;
+        state[bj] = RESTING;
+        pack[bj] = 1;
+        claim(w, bj, id);
+        state[i] = DIVIDING;
+      }
+      continue;
+    }
 
     // 2. everyday loss
     if (nextU32(dice, FATE) < R.turnover[t]) {
@@ -214,7 +257,41 @@ export function step(w: World, R: CompiledRules): void {
       }
     }
 
-    // 4. division
+    // 4. breaking out: a lineage that makes proteases wears down the myoepithelial layer beside
+    // it and then the basement membrane under that. Neither comes back once the membrane is gone.
+    const dissolve = mods[m + MOD_DISSOLVE];
+    if (dissolve > 0 && nextU32(dice, FATE) < Math.floor(dissolve * PPM)) {
+      const dx = i % W;
+      const dy = (i - dx) / W;
+      const ddir = below(dice, FATE, 4);
+      let dj = -1;
+      if (ddir === 0 && dy > 0) dj = i - W;
+      else if (ddir === 1 && dx < W - 1) dj = i + 1;
+      else if (ddir === 2 && dy < H - 1) dj = i + W;
+      else if (ddir === 3 && dx > 0) dj = i - 1;
+      if (dj >= 0) {
+        if (type[dj] === BARRIER) removeGroup(w, dj, CAUSE_DISSOLVED, false);
+        else if (struct[dj] === MEMBRANE) struct[dj] = STROMA;
+      }
+    }
+
+    // 5. getting out: a lineage standing next to a vessel or a lymphatic has somewhere to go.
+    // The map's story ends there; where it would end up is the report's business, not the map's.
+    if (mods[m + MOD_INVADE] > 0 && escaped[id] < 0) {
+      const ex = i % W;
+      const ey = (i - ex) / W;
+      const up = ey > 0 ? struct[i - W] : LUMEN;
+      const down = ey < H - 1 ? struct[i + W] : LUMEN;
+      const left = ex > 0 ? struct[i - 1] : LUMEN;
+      const right = ex < W - 1 ? struct[i + 1] : LUMEN;
+      if (up === VESSEL || up === LYMPH || down === VESSEL || down === LYMPH ||
+          left === VESSEL || left === LYMPH || right === VESSEL || right === LYMPH) {
+        escaped[id] = w.tick;
+        w.escapes.push(id);
+      }
+    }
+
+    // 6. division
     if (ox < R.hypoxia - lowOx) continue;
     const div = R.divide[t] + mods[m + MOD_DIVIDE];
     if (div <= 0 || nextU32(dice, FATE) >= Math.floor(div * PPM)) continue;
@@ -235,7 +312,14 @@ export function step(w: World, R: CompiledRules): void {
       if (j >= 0) {
         const tj = type[j];
         if (tj === NONE) {
-          if (struct[j] === EPI || (struct[j] === LUMEN && mods[m + MOD_SPREAD] > 0)) dest = j;
+          const sj = struct[j];
+          const bed = (flags[j] & F_BARRIER_BED) !== 0;
+          const invade = mods[m + MOD_INVADE] > 0;
+          // The myoepithelial bed is the layer's ground, not open epithelium: ordinary cells
+          // leave it to be repaired, and only a lineage that can invade takes it.
+          if (sj === EPI && (!bed || invade)) dest = j;
+          else if (sj === LUMEN && mods[m + MOD_SPREAD] > 0) dest = j;
+          else if (invade && (sj === STROMA || sj === FAT)) dest = j;
         } else if (tj < BARRIER) {
           if (lin[j] === id) {
             // room in a group of its own lineage
@@ -286,7 +370,7 @@ export function step(w: World, R: CompiledRules): void {
       pack[dest] = 1;
       claim(w, dest, id);
     }
-    // 5. rarely, the daughter group carries a new change and opens a lineage of its own
+    // 7. rarely, the daughter group carries a new change and opens a lineage of its own
     if (hitThreshold > 0 && nextU32(dice, MUTATION) < hitThreshold) {
       applyHit(w, R, dest, pickChange(w, R), false);
     }

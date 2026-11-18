@@ -22,7 +22,7 @@ It will grow as the engine gains mechanisms. `src/rules/bench.ts` is a complete 
 | `tissue` | Shown in window titles |
 | `placeholder` | `true` makes the interface say the rules are not biology. Set it to `false` only for reviewed rules |
 | `layout.generator` | Which map generator to run. Only `breast-duct-lobule` exists |
-| `cells.stem`, `.progenitor`, `.differentiated`, `.barrier` | Per cell type: `divide`, `shed`, `turnover` rates and `normalPack` (1 to 4) |
+| `cells.stem`, `.progenitor`, `.differentiated`, `.barrier` | Per cell type: `divide`, `shed`, `turnover` rates and `normalPack` (1 to 4). Barrier cells use `divide` to repair their own bed and `turnover` to age out; they never shed |
 | `oxygen.sweeps` | Relaxation sweeps per tick |
 | `oxygen.decayShift` | Each sweep a tile keeps 1 − 1/2^shift of what reaches it. Larger means oxygen travels further |
 | `oxygen.usePerCell` | Units a group consumes per cell of packing per sweep |
@@ -48,10 +48,12 @@ adds its own, so changes stack down a family line.
 | `lowOxygen` | oxygen units | Subtracted from both oxygen thresholds |
 | `shed` | parts per million | Subtracted from the chance of shedding |
 | `replace` | parts per million | Added to the odds of winning a contest for a neighbour's tile, and subtracted when that neighbour is the one being challenged. A clone with `replace` of 280000 takes a tile from ordinary tissue about 78 times in 100 and holds its own about as often |
+| `dissolve` | parts per million | Chance per tick of breaking down one adjoining barrier cell, or of turning one adjoining basement membrane tile into stroma. The membrane does not come back |
+| `invade` | flag | Above zero, daughters may settle on a cleared barrier bed and on stroma and fat. A lineage that reaches a vessel or a lymphatic has its escape tick recorded |
 
-These six are all the engine offers today. A rules file that needs a mechanism the engine
-lacks (a signal that gates division, a barrier that can be dissolved, an immune cell that
-kills) needs that mechanism added to the engine first, with its own modifier and tests.
+These eight are all the engine offers today. A rules file that needs a mechanism the engine
+lacks (a signal that gates division, hormones, an immune cell that kills) needs that mechanism
+added to the engine first, with its own modifier and tests.
 
 ## One tick, as built
 
@@ -67,9 +69,18 @@ kills) needs that mechanism added to the engine first, with its own modifier and
    contest is even and ground changes hands both ways without either lineage gaining: that is
    drift, and it is why most new lineages are lost even when nothing is wrong with them.
 4. Rarely, the daughter group carries a new change and opens a lineage.
-5. A lineage whose last tile goes is closed, with the cause.
+5. A lineage that makes proteases wears down the barrier cells beside it, and then the membrane.
+6. A lineage that can invade and stands next to a vessel or a lymphatic has escaped; the tick is
+   recorded on the lineage and the map's story ends there.
+7. A lineage whose last tile goes is closed, with the cause.
 
-Barrier cells, fibroblasts, vessels and lymphatics are drawn but do not act yet.
+Barrier cells keep their own layer up. They age out slowly and divide back into any stretch of
+their bed that has been broken, but they never shed, never contest and never leave the bed, so a
+breach closes again unless a lineage keeps working on it. Ordinary cells leave the bed alone; only
+a lineage that can invade settles there. Getting out of a duct therefore takes two separate
+abilities and is a race against repair, not a single step.
+
+Fibroblasts, vessels and lymphatics are drawn but do not act yet.
 
 ## Writing the breast rules
 

@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { decodeTape, encodeTape } from '../src/core/codec';
 import { compileRules, validateRules } from '../src/core/rules';
 import { newTape, Sim } from '../src/core/sim';
-import { BARRIER, CAUSE_OUTCOMPETED, DEBRIS, EPI, LUMEN, N, NONE, VESSEL, W } from '../src/core/world';
+import {
+  BARRIER, CAUSE_OUTCOMPETED, DEBRIS, EPI, FAT, F_BARRIER_BED, LUMEN, N, NONE, STROMA, VESSEL, W,
+} from '../src/core/world';
 import { BENCH_RULES, DEFAULT_RARITY } from '../src/rules/bench';
+import { BREAST_RULES } from '../src/rules/breast';
 
 const fresh = (seed: number, rarity = DEFAULT_RARITY) => new Sim(BENCH_RULES, newTape(BENCH_RULES, seed, rarity));
 const run = (sim: Sim, ticks: number) => {
@@ -42,9 +45,10 @@ describe('determinism', () => {
   });
 });
 
-// Re-pinned on purpose when biased drift landed: the contest changes how every replay unfolds,
-// and MOD_COUNT is part of the world hash. Both rules files went to version 2 in the same change.
-const REFERENCE_HASH = '6ad325dd';
+// Re-pinned on purpose, most recently when the myoepithelial layer came alive: barrier cells now
+// act, MOD_COUNT grew again and lineages carry an escape tick, all of which the world hash covers.
+// Both rules files went to version 3 in the same change.
+const REFERENCE_HASH = 'cd276b12';
 
 describe('tape', () => {
   it('rewinds and replays to the identical state', () => {
@@ -240,5 +244,91 @@ describe('biased drift', () => {
       if (sim.world.lineages.tiles[id] <= 2) lost++;
     }
     expect(lost).toBeGreaterThanOrEqual(plants - 1);
+  });
+});
+
+describe('the myoepithelial layer and getting out of the duct', () => {
+  // The breast rules, because these are the rates the layer and the proteases were tuned against.
+  const quiet = () => {
+    const r = structuredClone(BREAST_RULES);
+    r.hits.perDivision = 0;
+    return r;
+  };
+  const emptyBed = (sim: Sim) => {
+    const w = sim.world;
+    let n = 0;
+    for (let i = 0; i < N; i++) if ((w.flags[i] & F_BARRIER_BED) !== 0 && w.type[i] === NONE) n++;
+    return n;
+  };
+
+  it('closes a breach in its own bed', () => {
+    const r = quiet();
+    const sim = new Sim(r, newTape(r, 4, DEFAULT_RARITY));
+    const w = sim.world;
+    // Punch scattered holes, so every one of them still has a neighbour to close it, and let
+    // the layer put itself back without anything else happening on the map.
+    let punched = 0;
+    let seen = 0;
+    for (let i = 0; i < N && punched < 60; i++) {
+      if (w.type[i] !== BARRIER) continue;
+      seen++;
+      if (seen % 17 !== 0) continue;
+      w.type[i] = NONE;
+      w.pack[i] = 0;
+      w.lineages.tiles[w.lin[i]]--;
+      w.lin[i] = 0;
+      punched++;
+    }
+    expect(emptyBed(sim)).toBe(punched);
+    run(sim, 1200);
+    expect(emptyBed(sim)).toBeLessThan(punched / 2);
+  });
+
+  // One clone, four ways, planted on the same tile of the same world next to the layer.
+  // Only its changes differ.
+  const GROWS = ['breast-anoikis', 'breast-tp53', 'breast-erbb2'];
+  const breakout = (extra: string[], ticks: number) => {
+    const r = quiet();
+    const sim = new Sim(r, newTape(r, 31, DEFAULT_RARITY));
+    run(sim, 200);
+    const w = sim.world;
+    let site = -1;
+    for (let i = W * 20; i < N - W * 20 && site < 0; i++) {
+      if (w.struct[i] !== EPI || w.type[i] === NONE || w.type[i] >= BARRIER) continue;
+      const near = [i - W, i + W, i - 1, i + 1, i - 2 * W, i + 2 * W, i - 2, i + 2];
+      if (near.some((j) => j >= 0 && j < N && (w.flags[j] & F_BARRIER_BED) !== 0)) site = i;
+    }
+    for (const c of [...GROWS, ...extra]) {
+      sim.act({ t: 0, a: 'hit', x: site % W, y: Math.floor(site / W), c });
+    }
+    const id = sim.world.lineages.count - 1;
+    run(sim, ticks);
+    let outside = 0;
+    for (let i = 0; i < N; i++) {
+      if (w.lin[i] === id && (w.struct[i] === STROMA || w.struct[i] === FAT)) outside++;
+    }
+    return { outside, escaped: sim.world.lineages.escaped[id], holes: emptyBed(sim), tiles: sim.world.lineages.tiles[id] };
+  };
+
+  it('lets proteases open the layer without that being enough to get out', () => {
+    const plain = breakout([], 1500);
+    const protease = breakout(['breast-protease'], 1500);
+    expect(protease.tiles).toBeGreaterThan(0);
+    expect(protease.holes).toBeGreaterThan(plain.holes); // the layer is being broken
+    expect(protease.outside).toBe(0); // and the cells still cannot live out there
+    expect(protease.escaped).toBe(-1);
+  });
+
+  it('keeps a clone in the duct when it could live outside but cannot open the layer', () => {
+    const r = breakout(['breast-invasive'], 1500);
+    expect(r.tiles).toBeGreaterThan(0);
+    expect(r.outside).toBe(0);
+    expect(r.escaped).toBe(-1);
+  });
+
+  it('lets a clone that can do both get out, and records when', () => {
+    const r = breakout(['breast-protease', 'breast-invasive'], 1500);
+    expect(r.outside).toBeGreaterThan(0);
+    expect(r.escaped).toBeGreaterThan(0);
   });
 });

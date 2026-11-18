@@ -60,6 +60,7 @@ export const STATE_NAMES = ['resting', 'dividing', 'senescent', 'migrating', 'dy
 // ---- tile flags
 export const F_CLOSED = 1; // vessel squeezed shut
 export const F_MUSCLE_DOWN = 2; // muscle fibres run down the page
+export const F_BARRIER_BED = 4; // a tile where myoepithelial cells belong, and return to
 
 // ---- why a group, and finally a lineage, was lost
 export const CAUSE_NONE = 0;
@@ -69,7 +70,10 @@ export const CAUSE_OXYGEN = 3;
 export const CAUSE_REPLACED = 4; // every group now belongs to a descendant lineage
 export const CAUSE_CROWDED = 5; // pushed out by a fuller neighbour of another lineage
 export const CAUSE_OUTCOMPETED = 6; // lost a contest for its tile with a neighbouring lineage
-export const CAUSE_NAMES = ['', 'shed', 'turnover', 'oxygen', 'replaced', 'crowded out', 'outcompeted'] as const;
+export const CAUSE_DISSOLVED = 7; // a barrier cell broken down by a lineage next to it
+export const CAUSE_NAMES = [
+  '', 'shed', 'turnover', 'oxygen', 'replaced', 'crowded out', 'outcompeted', 'dissolved',
+] as const;
 
 // ---- lineage modifiers: the numeric hooks a rules file can move
 export const MOD_DIVIDE = 0; // adds to the chance of dividing, in parts per million per tick
@@ -78,8 +82,12 @@ export const MOD_SPREAD = 2; // above zero: daughters may settle on open lumen
 export const MOD_LOW_OXYGEN = 3; // lowers both oxygen thresholds, in field units
 export const MOD_SHED = 4; // subtracts from the chance of shedding, in parts per million per tick
 export const MOD_REPLACE = 5; // adds to the odds of winning a contest for a neighbour's tile, in ppm
-export const MOD_COUNT = 6;
-export const MOD_NAMES = ['divide', 'crowd', 'spread', 'lowOxygen', 'shed', 'replace'] as const;
+export const MOD_DISSOLVE = 6; // chance per tick of breaking down an adjoining barrier cell or membrane
+export const MOD_INVADE = 7; // above zero: daughters may settle beyond a dissolved membrane
+export const MOD_COUNT = 8;
+export const MOD_NAMES = [
+  'divide', 'crowd', 'spread', 'lowOxygen', 'shed', 'replace', 'dissolve', 'invade',
+] as const;
 
 export const OXYGEN_MAX = 4096;
 
@@ -95,6 +103,8 @@ export class Lineages {
   byPlayer = new Uint8Array(this.cap);
   tiles = new Int32Array(this.cap);
   peak = new Int32Array(this.cap);
+  /** Tick a lineage first reached a vessel or a lymphatic, or -1. */
+  escaped = new Int32Array(this.cap).fill(-1);
   mods = new Int32Array(this.cap * MOD_COUNT);
 
   private grow(): void {
@@ -114,6 +124,7 @@ export class Lineages {
     this.byPlayer = g(this.byPlayer, cap);
     this.tiles = g(this.tiles, cap);
     this.peak = g(this.peak, cap);
+    this.escaped = g(this.escaped, cap, -1);
     this.mods = g(this.mods, cap * MOD_COUNT);
     this.cap = cap;
   }
@@ -132,6 +143,7 @@ export class Lineages {
     this.byPlayer[id] = byPlayer ? 1 : 0;
     this.tiles[id] = 0;
     this.peak[id] = 0;
+    this.escaped[id] = -1;
     for (let m = 0; m < MOD_COUNT; m++) {
       this.mods[id * MOD_COUNT + m] = this.mods[parent * MOD_COUNT + m] + (delta[m] | 0);
     }
@@ -151,6 +163,7 @@ export class Lineages {
     c.byPlayer = this.byPlayer.slice();
     c.tiles = this.tiles.slice();
     c.peak = this.peak.slice();
+    c.escaped = this.escaped.slice();
     c.mods = this.mods.slice();
     return c;
   }
@@ -176,9 +189,10 @@ export class World {
   dice = newDice();
   lineages = new Lineages();
   extinct: Extinction[] = [];
-  /** Lineages opened or closed during the latest step. Derived, for the interface; not part of the state. */
+  /** Lineages opened, closed or escaped during the latest step. Derived, for the interface; not part of the state. */
   born: number[] = [];
   closed: number[] = [];
+  escapes: number[] = [];
 
   clone(): World {
     const c = new World();
@@ -226,6 +240,7 @@ export class World {
     eat(L.change, L.count, 2);
     eat(L.tiles, L.count, 4);
     eat(L.peak, L.count, 4);
+    eat(L.escaped, L.count, 4);
     eat(L.mods, L.count * MOD_COUNT, 4);
     return h >>> 0;
   }

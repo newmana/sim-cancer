@@ -5,8 +5,8 @@ nudge, a slice of tissue in which lineages of cells arise, compete, stall and mo
 Every run is a tape: its seeds, its settings and a log of what you did. A tape replays exactly,
 on any machine, and can be saved, rewound, branched and shared.
 
-**Status: first playable.** One tissue layout (a breast duct branching into a lobule), running
-on bench rules.
+**Status: first playable.** One tissue layout (a breast duct branching into a lobule), with a
+breast rules file beside the bench ones.
 
 > **Bench rules are a placeholder, not biology.** They are a small neutral rule set that
 > exercises the engine: generic lineages competing under an oxygen limit. No rate, change or
@@ -85,7 +85,9 @@ Chrome play the reference tape to the same state. Firefox and Safari have not be
 
 - The breast rules file. Until it exists the screen says "placeholder, not biology".
 - Immune cells, acidity, nutrients, growth signal, inflammation, vessels that grow or close,
-  invasion, treatment. Their layers are greyed out in the Layers window.
+  treatment. Their layers are greyed out in the Layers window.
+- What happens after a lineage escapes. The tick is recorded; the report that should show where
+  those cells would settle is not built.
 - Genes with two-hit logic and the traits panel.
 - Ensemble runs and the fate chart, compare, bookmarks in the interface.
 - A worker thread for the core, compressed tape codes, saved snapshots.

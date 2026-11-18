@@ -9,7 +9,7 @@ import type { Rules } from '../core/rules';
 
 export const BENCH_RULES: Rules = {
   id: 'bench',
-  version: 2,
+  version: 3,
   tissue: 'breast',
   placeholder: true,
   layout: { generator: 'breast-duct-lobule' },
@@ -17,7 +17,7 @@ export const BENCH_RULES: Rules = {
     stem: { divide: 20000, shed: 0, turnover: 300, normalPack: 2 },
     progenitor: { divide: 25000, shed: 6500, turnover: 600, normalPack: 2 },
     differentiated: { divide: 8000, shed: 6500, turnover: 600, normalPack: 2 },
-    barrier: { divide: 0, shed: 0, turnover: 0, normalPack: 2 },
+    barrier: { divide: 9000, shed: 0, turnover: 150, normalPack: 2 },
   },
   oxygen: { sweeps: 2, decayShift: 7, usePerCell: 10, hypoxia: 280, anoxia: 200, anoxiaDeath: 100000 },
   debrisClear: 1500,
@@ -31,6 +31,8 @@ export const BENCH_RULES: Rules = {
     { id: 'bench-lowox', label: 'tolerates low oxygen', weight: 11, mods: { lowOxygen: 110 } },
     { id: 'bench-hold', label: 'sheds less', weight: 11, mods: { shed: 4500 } },
     { id: 'bench-replace', label: 'wins ground from its neighbours', weight: 11, mods: { replace: 200000 } },
+    { id: 'bench-dissolve', label: 'breaks down the barrier beside it', weight: 8, mods: { dissolve: 9000 } },
+    { id: 'bench-invade', label: 'settles beyond a broken barrier', weight: 6, mods: { invade: 1 } },
   ],
   milestones: [25, 150, 600, 2000],
 };
