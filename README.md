@@ -22,7 +22,8 @@ npm run dev        # then open the address it prints
 npm run build      # writes dist/index.html, one self-contained file
 ```
 
-`dist/index.html` opens straight from disk or from any static host.
+`dist/index.html` opens straight from disk or from any static host. The game opens on a title
+picture; click or press a key to reach the desktop.
 
 | Key | Does |
 | --- | --- |
@@ -48,7 +49,7 @@ tape's timeline to rewind. Acting after a rewind starts a new branch.
 | Bench rules | `src/rules/bench.ts` | The placeholder rule set |
 | Tape | `src/core/sim.ts`, `src/core/codec.ts` | Action log, snapshots, rewind, branch, text code |
 | Interface | `src/app` | A 640 x 480 indexed-colour screen drawn in code; runs headless too |
-| Graphics pack | `art` | Palette, font, tiles, sprites, icons; drawn by scripts. See [art/README.md](art/README.md) |
+| Graphics pack | `art` | Palette, font, tiles, sprites, icons, the title picture; drawn by scripts. See [art/README.md](art/README.md) |
 | Tests | `tests` | Replays are exact; the layout is sound; bookkeeping holds |
 
 ## The tape

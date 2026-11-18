@@ -13,6 +13,9 @@ page.on('pageerror', (e) => problems.push('page error: ' + e.message));
 await page.goto('file://' + resolve('dist/index.html'));
 await new Promise((r) => setTimeout(r, 600));
 mkdirSync('shots', { recursive: true });
+await page.screenshot({ path: 'shots/browser-0-title.png' });
+await page.keyboard.press('Enter'); // leave the opening picture
+await new Promise((r) => setTimeout(r, 200));
 await page.screenshot({ path: 'shots/browser-1-start.png' });
 const size = await page.evaluate(() => { const c = document.getElementById('screen'); return [c.style.width, c.style.height]; });
 console.log('canvas shown at', size.join(' x '));

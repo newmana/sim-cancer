@@ -1,7 +1,7 @@
 """Pack the sheets the game uses into one TypeScript module of palette indices.
 
 The browser decodes PNG to RGBA and loses the palette indices, so the game does not load PNG.
-It loads this module instead: raw index bytes as base64, with the atlases beside them.
+It loads this module instead: index bytes, packed and written as base64, with the atlases beside them.
 """
 import base64, json, os, sys
 from PIL import Image
@@ -12,10 +12,76 @@ DEST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'src', 'assets', 'pa
 sys.path.insert(0, HERE)
 import pal, font
 
+def lz_pack(data):
+    """Byte-wise LZ77, chosen so the game's unpacker is a dozen lines.
+
+    A control byte below 128 means that many plus one literal bytes follow.
+    Otherwise copy (control & 127) + 3 bytes from `offset` bytes back in the output;
+    the offset is the next two bytes, low byte first.
+    """
+    out, lit, table = bytearray(), bytearray(), {}
+    n, i = len(data), 0
+
+    def flush():
+        for j in range(0, len(lit), 128):
+            chunk = lit[j:j + 128]
+            out.append(len(chunk) - 1)
+            out.extend(chunk)
+        lit.clear()
+
+    while i < n:
+        best, off = 0, 0
+        cands = table.get(data[i:i + 3]) if i + 3 <= n else None
+        if cands:
+            limit = min(130, n - i)
+            for p in reversed(cands[-40:]):
+                if i - p > 65535:
+                    break
+                if best and data[p:p + best + 1] != data[i:i + best + 1]:
+                    continue   # cannot beat the best so far
+                k = max(best, 3)
+                while k < limit and data[p + k] == data[i + k]:
+                    k += 1
+                if k > best:
+                    best, off = k, i - p
+                    if k == limit:
+                        break
+        if best >= 4:
+            flush()
+            out += bytes([128 | (best - 3), off & 255, off >> 8])
+            for k in range(i, min(i + best, n - 2)):
+                table.setdefault(data[k:k + 3], []).append(k)
+            i += best
+        else:
+            if i + 3 <= n:
+                table.setdefault(data[i:i + 3], []).append(i)
+            lit.append(data[i])
+            i += 1
+    flush()
+    return bytes(out)
+
+
+def lz_unpack(src, size):
+    out, i = bytearray(), 0
+    while i < len(src):
+        c = src[i]; i += 1
+        if c < 128:
+            out += src[i:i + c + 1]; i += c + 1
+        else:
+            start = len(out) - (src[i] | (src[i + 1] << 8)); i += 2
+            for k in range((c & 127) + 3):
+                out.append(out[start + k])
+    assert len(out) == size
+    return bytes(out)
+
+
 def sheet(rel):
     im = Image.open(os.path.join(ASSETS, rel))
     assert im.mode == 'P', rel
-    return {'w': im.size[0], 'h': im.size[1], 'data': base64.b64encode(im.tobytes()).decode()}
+    raw = im.tobytes()
+    packed = lz_pack(raw)
+    assert lz_unpack(packed, len(raw)) == raw, rel
+    return {'w': im.size[0], 'h': im.size[1], 'lz': True, 'data': base64.b64encode(packed).decode()}
 
 def frames(rel):
     with open(os.path.join(ASSETS, rel)) as f:
@@ -46,6 +112,7 @@ def main():
         'cursors': {**sheet('ui/cursors.png'), 'frames': cursors,
                     'hotspots': {k: v['hotspot'] for k, v in cu['frames'].items()}},
         'logo': sheet('title/logo.png'),
+        'splash': sheet('title/splash.png'),
     }
     os.makedirs(os.path.dirname(DEST), exist_ok=True)
     with open(DEST, 'w') as f:

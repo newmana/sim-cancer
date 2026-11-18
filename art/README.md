@@ -15,7 +15,7 @@ The pack is engine-neutral: PNG sheets with a JSON atlas beside each one.
 | `assets/ui/` | Window frames, widgets, markers, clone-tree nodes, the rarity dial, a body figure, 11 cursors |
 | `assets/icons/` | 134 icons at 16 px, and the same sheet doubled to 32 px |
 | `assets/cards/` | Three tissue cards and nine scenario cards, 160 x 100 |
-| `assets/title/` | Logo, title screen, app icon at 16, 32 and 64 px |
+| `assets/title/` | Opening picture (`splash.png`, 640 x 480), logo, a mock menu screen, app icon at 16, 32 and 64 px |
 | `assets/samples/` | Sample whole-map renders of the three tissues |
 | `assets/preview/` | Labelled sheets and a mock screen for looking at. Not game assets |
 | `tools/` | The generator scripts |
@@ -39,11 +39,13 @@ The pack is engine-neutral: PNG sheets with a JSON atlas beside each one.
 - **Layers.** `layers.json` gives each ramp's index range and the ordered-dither rule used in the legends.
 - **Widgets.** `nine` in `widgets.json` gives 9-slice margins as left, top, right, bottom. `tile` marks a repeating fill.
 - **Cursors.** `cursors.json` gives each hotspot.
+- **Opening picture.** Painted, not placed pixel by pixel: each pixel gets a material (a dark-to-light run of palette colours)
+  and a brightness, and ordered dither picks between neighbouring colours. It has no transparent pixels.
 - **Font.** Ink is index 2. Recolour by palette remap. Row 7 of each cell holds descenders.
 
 ## What is illustration only
 
-The sample maps, the pictures on the cards and the mock screen are drawn from simple geometry to set the look.
+The sample maps, the pictures on the cards, the opening picture and the mock screen are drawn from simple geometry to set the look.
 They are not output of the simulation and show no biological result.
 
 ## Not in this pack
@@ -55,7 +57,7 @@ They are not output of the simulation and show no biological result.
 ## Rebuild
 
 ```
-pip install pillow
+pip install pillow numpy
 python3 art/tools/build.py
 python3 art/tools/pack_game.py
 ```

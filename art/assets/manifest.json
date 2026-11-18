@@ -18,10 +18,10 @@
   "icons": 4,
   "layers": 12,
   "palette": 8,
-  "preview": 24,
+  "preview": 25,
   "samples": 24,
   "tiles": 9,
-  "title": 5,
+  "title": 6,
   "ui": 4
  },
  "files": [
@@ -138,6 +138,16 @@
    ],
    "indexed": true,
    "transparent_index_0": true
+  },
+  {
+   "path": "title/splash.png",
+   "bytes": 45696,
+   "size": [
+    640,
+    480
+   ],
+   "indexed": true,
+   "transparent_index_0": false
   },
   {
    "path": "title/title_screen.png",
@@ -668,6 +678,15 @@
    "size": [
     764,
     496
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/splash.png",
+   "bytes": 104121,
+   "size": [
+    640,
+    480
    ],
    "role": "preview only, not a game asset"
   },

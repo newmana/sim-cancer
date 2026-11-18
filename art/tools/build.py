@@ -9,7 +9,7 @@ OUT = os.path.join(ROOT, 'assets')
 def run():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
-    for script in ('build_base.py', 'build_tiles.py', 'ui.py', 'build_icons.py', 'build_scenes.py', 'build_overview.py'):
+    for script in ('build_base.py', 'build_tiles.py', 'ui.py', 'build_icons.py', 'build_scenes.py', 'build_splash.py', 'build_overview.py'):
         subprocess.run([sys.executable, os.path.join(HERE, script)], check=True, cwd=HERE)
 
 def verify_and_manifest():

@@ -2,7 +2,7 @@
 // The whole screen is one 640 x 480 surface of palette indices, as on a VGA card;
 // colour only appears at the last step, when the shell looks each index up in the palette.
 
-import { fromBase64, type Frames } from '../assets/pack';
+import { fromBase64, sheetPixels, type Frames, type SheetData } from '../assets/pack';
 import { PACK } from '../assets/pack.gen';
 
 export class Surface {
@@ -107,8 +107,8 @@ export interface Sheet {
   frames: Frames;
 }
 
-function sheet(d: { w: number; h: number; data: string; frames?: Frames }): Sheet {
-  return { surf: new Surface(d.w, d.h, fromBase64(d.data)), frames: d.frames ?? {} };
+function sheet(d: SheetData & { frames?: Frames }): Sheet {
+  return { surf: new Surface(d.w, d.h, sheetPixels(d)), frames: d.frames ?? {} };
 }
 
 export const P = (name: string): number => {
@@ -127,6 +127,7 @@ export const ART = {
   widgets: sheet(PACK.widgets),
   cursors: sheet(PACK.cursors),
   logo: sheet(PACK.logo),
+  splash: sheet(PACK.splash),
   hotspots: PACK.cursors.hotspots,
   layers: PACK.layers,
   tint: PACK.tint,

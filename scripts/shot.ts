@@ -8,7 +8,7 @@ import { encodePng } from './png';
 
 const years = Number(process.argv[2] ?? 25);
 const seed = Number(process.argv[3] ?? 1);
-let clock = 1000;
+let clock = 0;
 const store = new Map<string, string>();
 let shown = '';
 const platform: Platform = {
@@ -33,6 +33,9 @@ const snap = (name: string, scale = 1): void => {
   console.log('wrote', `shots/${name}.png`, `age ${Math.floor(app.sim.world.tick / 365)} y`);
 };
 
+frame();
+snap('00-title');
+frame({ keys: ['Enter'] }); // leave the opening picture
 frame();
 snap('01-start');
 // play at the fastest speed for the requested number of years

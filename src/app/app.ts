@@ -91,10 +91,17 @@ export class App {
   private autoTick = -1;
   private cursor = 'cursor_arrow';
   private wasDown = false;
+  private title = true; // the opening picture is showing
 
   constructor(private rules: Rules, private platform: Platform, private defaultRarity: number, private rarityLabels: string[]) {
     this.newRun(platform.randomSeed());
-    this.say(rules.placeholder ? 'Bench rules are a placeholder, not biology. Press Space to start.' : 'Press Space to start.', 12000);
+  }
+
+  /** Leaves the opening picture for the desktop. */
+  private begin(): void {
+    if (!this.title) return;
+    this.title = false;
+    this.say(this.rules.placeholder ? 'Bench rules are a placeholder, not biology. Press Space to start.' : 'Press Space to start.', 12000);
   }
 
   // ------------------------------------------------------------------ runs and tapes
@@ -143,6 +150,7 @@ export class App {
       return false;
     }
     this.paused = true;
+    this.title = false;
     this.focusFirstDuct();
     if (tape.end > 0) this.busy = { target: tape.end, label: 'Replaying the tape', from: 0 };
     return true;
@@ -253,6 +261,15 @@ export class App {
     this.input = input;
     this.tip = '';
     this.cursor = 'cursor_arrow';
+    if (this.title) {
+      // any ordinary key or a click moves on; the key is used up, so Space does not also start the run
+      if (input.pressed || input.keys.some((k) => k.length === 1 || k === 'Enter' || k === 'Escape')) this.begin();
+      else this.drawTitle(now);
+      this.wasDown = input.down;
+      if (this.title) return;
+      input = { ...input, pressed: false, keys: [] };
+      this.input = input;
+    }
     this.keys(input.keys);
     this.advance(dt, now);
     this.block = this.menuOpen >= 0 || this.modal !== null || this.busy !== null;
@@ -411,6 +428,20 @@ export class App {
     const hs = ART.hotspots[this.cursor];
     sprite(s, ART.cursors, this.cursor, this.input.mx - hs[0], this.input.my - hs[1]);
     void w;
+  }
+
+  /** The opening picture, with the few words that depend on the build. */
+  private drawTitle(now: number): void {
+    const s = this.screen;
+    s.data.set(ART.splash.surf.data);
+    const centre = (y: number, text: string, colour: number): void => {
+      drawText(s, Math.floor((640 - textWidth(text)) / 2), y, text, colour);
+    };
+    centre(96, 'A tissue-ecosystem sandbox. Nobody wins. Every run is a tape.', P('eos2'));
+    if (now % 1100 < 760) centre(451, 'Click or press any key to begin', P('white'));
+    centre(466, this.rules.placeholder ? 'First playable · bench rules are a placeholder, not biology' : 'First playable', this.rules.placeholder ? P('alert') : P('grey9'));
+    const hs = ART.hotspots.cursor_arrow;
+    sprite(s, ART.cursors, 'cursor_arrow', this.input.mx - hs[0], this.input.my - hs[1]);
   }
 
   private drawMapWindow(): void {
@@ -730,6 +761,7 @@ export class App {
         items: [
           { label: 'About this build', run: () => (this.modal = { kind: 'text', title: 'Tape of Cancer · first playable', lines: ABOUT }) },
           { label: 'Keys', run: () => (this.modal = { kind: 'text', title: 'Keys', lines: KEYS }) },
+          { label: 'Title screen', run: () => { this.paused = true; this.title = true; } },
         ],
       },
     ];
