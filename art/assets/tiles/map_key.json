@@ -1,0 +1,682 @@
+{
+ "tile_pixels": 2,
+ "order": "top-left, top-right, bottom-left, bottom-right",
+ "note": "Palette indices for one tile on the whole-map view. Stroma, fat and vessel add light position-based speckle; packing sets how many of the four pixels take the dark shade. In the clone view, clone n uses palette entries clone(n-1) dark and mid.",
+ "key": [
+  {
+   "label": "lumen",
+   "structure": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "clone": [
+    31,
+    31,
+    31,
+    31
+   ]
+  },
+  {
+   "label": "epithelium",
+   "structure": [
+    33,
+    33,
+    33,
+    33
+   ],
+   "clone": [
+    30,
+    30,
+    30,
+    30
+   ]
+  },
+  {
+   "label": "basement membrane",
+   "structure": [
+    47,
+    37,
+    37,
+    47
+   ],
+   "clone": [
+    23,
+    23,
+    23,
+    23
+   ]
+  },
+  {
+   "label": "stroma",
+   "structure": [
+    33,
+    34,
+    34,
+    33
+   ],
+   "clone": [
+    29,
+    28,
+    28,
+    29
+   ]
+  },
+  {
+   "label": "vessel",
+   "structure": [
+    50,
+    50,
+    50,
+    51
+   ],
+   "clone": [
+    25,
+    25,
+    25,
+    25
+   ]
+  },
+  {
+   "label": "lymphatic",
+   "structure": [
+    54,
+    53,
+    53,
+    54
+   ],
+   "clone": [
+    27,
+    27,
+    27,
+    27
+   ]
+  },
+  {
+   "label": "fat",
+   "structure": [
+    55,
+    55,
+    55,
+    34
+   ],
+   "clone": [
+    30,
+    30,
+    30,
+    29
+   ]
+  },
+  {
+   "label": "muscle",
+   "structure": [
+    57,
+    57,
+    58,
+    59
+   ],
+   "clone": [
+    27,
+    27,
+    26,
+    26
+   ]
+  },
+  {
+   "label": "air",
+   "structure": [
+    60,
+    60,
+    60,
+    60
+   ],
+   "clone": [
+    31,
+    31,
+    31,
+    31
+   ]
+  },
+  {
+   "label": "vessel, closed",
+   "structure": [
+    52,
+    52,
+    52,
+    52
+   ],
+   "clone": [
+    25,
+    25,
+    25,
+    25
+   ]
+  },
+  {
+   "label": "muscle, fibres down",
+   "structure": [
+    58,
+    57,
+    58,
+    57
+   ],
+   "clone": [
+    27,
+    27,
+    26,
+    26
+   ]
+  },
+  {
+   "label": "stem, packing 1",
+   "structure": [
+    44,
+    36,
+    36,
+    36
+   ],
+   "clone": [
+    35,
+    34,
+    34,
+    34
+   ]
+  },
+  {
+   "label": "stem, packing 2",
+   "structure": [
+    44,
+    36,
+    36,
+    44
+   ],
+   "clone": [
+    35,
+    34,
+    34,
+    35
+   ]
+  },
+  {
+   "label": "stem, packing 3",
+   "structure": [
+    44,
+    44,
+    36,
+    44
+   ],
+   "clone": [
+    35,
+    35,
+    34,
+    35
+   ]
+  },
+  {
+   "label": "stem, packing 4",
+   "structure": [
+    44,
+    44,
+    44,
+    44
+   ],
+   "clone": [
+    35,
+    35,
+    35,
+    35
+   ]
+  },
+  {
+   "label": "progenitor, packing 1",
+   "structure": [
+    43,
+    36,
+    36,
+    36
+   ],
+   "clone": [
+    35,
+    34,
+    34,
+    34
+   ]
+  },
+  {
+   "label": "progenitor, packing 2",
+   "structure": [
+    43,
+    36,
+    36,
+    43
+   ],
+   "clone": [
+    35,
+    34,
+    34,
+    35
+   ]
+  },
+  {
+   "label": "progenitor, packing 3",
+   "structure": [
+    43,
+    43,
+    36,
+    43
+   ],
+   "clone": [
+    35,
+    35,
+    34,
+    35
+   ]
+  },
+  {
+   "label": "progenitor, packing 4",
+   "structure": [
+    43,
+    43,
+    43,
+    43
+   ],
+   "clone": [
+    35,
+    35,
+    35,
+    35
+   ]
+  },
+  {
+   "label": "differentiated, packing 1",
+   "structure": [
+    43,
+    36,
+    36,
+    36
+   ],
+   "clone": [
+    35,
+    34,
+    34,
+    34
+   ]
+  },
+  {
+   "label": "differentiated, packing 2",
+   "structure": [
+    43,
+    36,
+    36,
+    43
+   ],
+   "clone": [
+    35,
+    34,
+    34,
+    35
+   ]
+  },
+  {
+   "label": "differentiated, packing 3",
+   "structure": [
+    43,
+    43,
+    36,
+    43
+   ],
+   "clone": [
+    35,
+    35,
+    34,
+    35
+   ]
+  },
+  {
+   "label": "differentiated, packing 4",
+   "structure": [
+    43,
+    43,
+    43,
+    43
+   ],
+   "clone": [
+    35,
+    35,
+    35,
+    35
+   ]
+  },
+  {
+   "label": "barrier, packing 1",
+   "structure": [
+    39,
+    37,
+    37,
+    37
+   ],
+   "clone": [
+    35,
+    34,
+    34,
+    34
+   ]
+  },
+  {
+   "label": "barrier, packing 2",
+   "structure": [
+    39,
+    37,
+    37,
+    39
+   ],
+   "clone": [
+    35,
+    34,
+    34,
+    35
+   ]
+  },
+  {
+   "label": "barrier, packing 3",
+   "structure": [
+    39,
+    39,
+    37,
+    39
+   ],
+   "clone": [
+    35,
+    35,
+    34,
+    35
+   ]
+  },
+  {
+   "label": "barrier, packing 4",
+   "structure": [
+    39,
+    39,
+    39,
+    39
+   ],
+   "clone": [
+    35,
+    35,
+    35,
+    35
+   ]
+  },
+  {
+   "label": "clone 1 cells, packing 1",
+   "structure": [
+    43,
+    36,
+    36,
+    36
+   ],
+   "clone": [
+    88,
+    89,
+    89,
+    89
+   ]
+  },
+  {
+   "label": "clone 1 cells, packing 2",
+   "structure": [
+    43,
+    36,
+    36,
+    43
+   ],
+   "clone": [
+    88,
+    89,
+    89,
+    88
+   ]
+  },
+  {
+   "label": "clone 1 cells, packing 3",
+   "structure": [
+    43,
+    43,
+    36,
+    43
+   ],
+   "clone": [
+    88,
+    88,
+    89,
+    88
+   ]
+  },
+  {
+   "label": "clone 1 cells, packing 4",
+   "structure": [
+    43,
+    43,
+    43,
+    43
+   ],
+   "clone": [
+    88,
+    88,
+    88,
+    88
+   ]
+  },
+  {
+   "label": "dying cells",
+   "structure": [
+    46,
+    46,
+    39,
+    46
+   ],
+   "clone": [
+    88,
+    88,
+    89,
+    88
+   ]
+  },
+  {
+   "label": "senescent cells",
+   "structure": [
+    43,
+    83,
+    83,
+    43
+   ],
+   "clone": [
+    88,
+    89,
+    89,
+    88
+   ]
+  },
+  {
+   "label": "cd8",
+   "structure": [
+    65,
+    64,
+    65,
+    33
+   ],
+   "clone": [
+    22,
+    22,
+    22,
+    29
+   ]
+  },
+  {
+   "label": "nk",
+   "structure": [
+    68,
+    67,
+    68,
+    33
+   ],
+   "clone": [
+    22,
+    22,
+    22,
+    29
+   ]
+  },
+  {
+   "label": "macrophage, inflammatory",
+   "structure": [
+    71,
+    70,
+    71,
+    33
+   ],
+   "clone": [
+    22,
+    22,
+    22,
+    29
+   ]
+  },
+  {
+   "label": "macrophage, repair",
+   "structure": [
+    85,
+    70,
+    85,
+    33
+   ],
+   "clone": [
+    22,
+    22,
+    22,
+    29
+   ]
+  },
+  {
+   "label": "treg",
+   "structure": [
+    74,
+    73,
+    74,
+    33
+   ],
+   "clone": [
+    22,
+    22,
+    22,
+    29
+   ]
+  },
+  {
+   "label": "dendritic",
+   "structure": [
+    77,
+    76,
+    77,
+    33
+   ],
+   "clone": [
+    22,
+    22,
+    22,
+    29
+   ]
+  },
+  {
+   "label": "neutrophil",
+   "structure": [
+    80,
+    79,
+    80,
+    33
+   ],
+   "clone": [
+    22,
+    22,
+    22,
+    29
+   ]
+  },
+  {
+   "label": "immune cell, killing",
+   "structure": [
+    65,
+    64,
+    65,
+    87
+   ],
+   "clone": [
+    22,
+    22,
+    22,
+    29
+   ]
+  },
+  {
+   "label": "immune cell, exhausted",
+   "structure": [
+    86,
+    64,
+    86,
+    33
+   ],
+   "clone": [
+    22,
+    22,
+    22,
+    29
+   ]
+  },
+  {
+   "label": "fibroblast",
+   "structure": [
+    43,
+    34,
+    34,
+    33
+   ],
+   "clone": [
+    24,
+    28,
+    28,
+    29
+   ]
+  },
+  {
+   "label": "fibroblast, activated",
+   "structure": [
+    84,
+    34,
+    34,
+    33
+   ],
+   "clone": [
+    24,
+    28,
+    28,
+    29
+   ]
+  },
+  {
+   "label": "necrotic debris",
+   "structure": [
+    62,
+    62,
+    35,
+    63
+   ],
+   "clone": [
+    25,
+    23,
+    23,
+    25
+   ]
+  }
+ ]
+}

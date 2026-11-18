@@ -1,0 +1,117 @@
+{
+ "ramp_steps": 12,
+ "solved_layers": [
+  {
+   "key": "oxygen",
+   "label": "Oxygen",
+   "first_index": 148,
+   "last_index": 159,
+   "row_in_ramps_png": 0,
+   "legend": "legend_oxygen.png"
+  },
+  {
+   "key": "nutrients",
+   "label": "Nutrients",
+   "first_index": 160,
+   "last_index": 171,
+   "row_in_ramps_png": 1,
+   "legend": "legend_nutrients.png"
+  },
+  {
+   "key": "acidity",
+   "label": "Acidity",
+   "first_index": 172,
+   "last_index": 183,
+   "row_in_ramps_png": 2,
+   "legend": "legend_acidity.png"
+  },
+  {
+   "key": "pressure",
+   "label": "Pressure",
+   "first_index": 184,
+   "last_index": 195,
+   "row_in_ramps_png": 3,
+   "legend": "legend_pressure.png"
+  },
+  {
+   "key": "supply",
+   "label": "Blood supply",
+   "first_index": 196,
+   "last_index": 207,
+   "row_in_ramps_png": 4,
+   "legend": "legend_supply.png"
+  },
+  {
+   "key": "angio",
+   "label": "Angiogenic signal",
+   "first_index": 208,
+   "last_index": 219,
+   "row_in_ramps_png": 5,
+   "legend": "legend_angio.png"
+  },
+  {
+   "key": "growth",
+   "label": "Growth signal",
+   "first_index": 220,
+   "last_index": 231,
+   "row_in_ramps_png": 6,
+   "legend": "legend_growth.png"
+  },
+  {
+   "key": "inflam",
+   "label": "Inflammation",
+   "first_index": 232,
+   "last_index": 243,
+   "row_in_ramps_png": 7,
+   "legend": "legend_inflam.png"
+  },
+  {
+   "key": "immune",
+   "label": "Immune density",
+   "first_index": 244,
+   "last_index": 255,
+   "row_in_ramps_png": 8,
+   "legend": "legend_immune.png"
+  }
+ ],
+ "read_layers": [
+  "Structure",
+  "Clone identity"
+ ],
+ "dither": {
+  "image": "dither_bayer4.png",
+  "tile": [
+   4,
+   4
+  ],
+  "levels": 17,
+  "matrix": [
+   [
+    0,
+    8,
+    2,
+    10
+   ],
+   [
+    12,
+    4,
+    14,
+    6
+   ],
+   [
+    3,
+    11,
+    1,
+    9
+   ],
+   [
+    15,
+    7,
+    13,
+    5
+   ]
+  ],
+  "rule": "step = floor(v*(N-1)); use step+1 where frac*16 > matrix[y%4][x%4] + 0.5"
+ },
+ "note": "Every ramp runs low to high and is monotone in brightness, so it reads without hue."
+}

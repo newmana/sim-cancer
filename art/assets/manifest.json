@@ -1,0 +1,970 @@
+{
+ "name": "Tape of Cancer graphics",
+ "version": "0.1",
+ "screen": [
+  640,
+  480
+ ],
+ "tile_sizes": [
+  2,
+  8,
+  16
+ ],
+ "palette": "palette/palette_default.png",
+ "transparent_index": 0,
+ "counts": {
+  "cards": 12,
+  "font": 2,
+  "icons": 4,
+  "layers": 12,
+  "palette": 8,
+  "preview": 25,
+  "samples": 24,
+  "tiles": 9,
+  "title": 6,
+  "ui": 4
+ },
+ "files": [
+  {
+   "path": "ui/cursors.json",
+   "bytes": 1217,
+   "frames": 11
+  },
+  {
+   "path": "ui/cursors.png",
+   "bytes": 1275,
+   "size": [
+    176,
+    16
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "ui/widgets.json",
+   "bytes": 6816,
+   "frames": 71
+  },
+  {
+   "path": "ui/widgets.png",
+   "bytes": 2498,
+   "size": [
+    256,
+    205
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "palette/palette_colourblind.gpl",
+   "bytes": 5098
+  },
+  {
+   "path": "palette/palette_colourblind.hex",
+   "bytes": 1792
+  },
+  {
+   "path": "palette/palette_colourblind.json",
+   "bytes": 17835
+  },
+  {
+   "path": "palette/palette_colourblind.png",
+   "bytes": 1120,
+   "size": [
+    16,
+    16
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "palette/palette_default.gpl",
+   "bytes": 5094
+  },
+  {
+   "path": "palette/palette_default.hex",
+   "bytes": 1792
+  },
+  {
+   "path": "palette/palette_default.json",
+   "bytes": 17835
+  },
+  {
+   "path": "palette/palette_default.png",
+   "bytes": 1120,
+   "size": [
+    16,
+    16
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "title/app_icon_16.png",
+   "bytes": 944,
+   "size": [
+    16,
+    16
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "title/app_icon_32.png",
+   "bytes": 1014,
+   "size": [
+    32,
+    32
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "title/app_icon_64.png",
+   "bytes": 1069,
+   "size": [
+    64,
+    64
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "title/logo.png",
+   "bytes": 2178,
+   "size": [
+    348,
+    72
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "title/splash.png",
+   "bytes": 45696,
+   "size": [
+    640,
+    480
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "title/title_screen.png",
+   "bytes": 12825,
+   "size": [
+    640,
+    480
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "font/font_6x8.json",
+   "bytes": 371
+  },
+  {
+   "path": "font/font_6x8.png",
+   "bytes": 1526,
+   "size": [
+    96,
+    64
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "cards/scenario_breast_1.png",
+   "bytes": 2894,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/scenario_breast_2.png",
+   "bytes": 3041,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/scenario_breast_3.png",
+   "bytes": 2859,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/scenario_colorectal_1.png",
+   "bytes": 2408,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/scenario_colorectal_2.png",
+   "bytes": 2838,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/scenario_colorectal_3.png",
+   "bytes": 3325,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/scenario_lung_1.png",
+   "bytes": 2416,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/scenario_lung_2.png",
+   "bytes": 2540,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/scenario_lung_3.png",
+   "bytes": 3097,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/tissue_breast.png",
+   "bytes": 2787,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/tissue_colorectal.png",
+   "bytes": 2342,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "cards/tissue_lung.png",
+   "bytes": 2363,
+   "size": [
+    160,
+    100
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/dither_bayer4.png",
+   "bytes": 890,
+   "size": [
+    68,
+    4
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "layers/layers.json",
+   "bytes": 1999
+  },
+  {
+   "path": "layers/legend_acidity.png",
+   "bytes": 954,
+   "size": [
+    120,
+    8
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/legend_angio.png",
+   "bytes": 954,
+   "size": [
+    120,
+    8
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/legend_growth.png",
+   "bytes": 954,
+   "size": [
+    120,
+    8
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/legend_immune.png",
+   "bytes": 953,
+   "size": [
+    120,
+    8
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/legend_inflam.png",
+   "bytes": 954,
+   "size": [
+    120,
+    8
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/legend_nutrients.png",
+   "bytes": 954,
+   "size": [
+    120,
+    8
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/legend_oxygen.png",
+   "bytes": 954,
+   "size": [
+    120,
+    8
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/legend_pressure.png",
+   "bytes": 954,
+   "size": [
+    120,
+    8
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/legend_supply.png",
+   "bytes": 954,
+   "size": [
+    120,
+    8
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "layers/ramps.png",
+   "bytes": 965,
+   "size": [
+    12,
+    9
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "icons/icons_16.json",
+   "bytes": 12878,
+   "frames": 134
+  },
+  {
+   "path": "icons/icons_16.png",
+   "bytes": 5694,
+   "size": [
+    256,
+    144
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "icons/icons_32.json",
+   "bytes": 12952,
+   "frames": 134
+  },
+  {
+   "path": "icons/icons_32.png",
+   "bytes": 7098,
+   "size": [
+    512,
+    288
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "tiles/cells_16.json",
+   "bytes": 21489,
+   "frames": 119
+  },
+  {
+   "path": "tiles/cells_16.png",
+   "bytes": 3728,
+   "size": [
+    256,
+    128
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "tiles/cells_8.json",
+   "bytes": 21175,
+   "frames": 119
+  },
+  {
+   "path": "tiles/cells_8.png",
+   "bytes": 1922,
+   "size": [
+    128,
+    64
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "tiles/map_key.json",
+   "bytes": 6894
+  },
+  {
+   "path": "tiles/structure_16.json",
+   "bytes": 8473,
+   "frames": 117
+  },
+  {
+   "path": "tiles/structure_16.png",
+   "bytes": 3419,
+   "size": [
+    256,
+    128
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "tiles/structure_8.json",
+   "bytes": 8165,
+   "frames": 117
+  },
+  {
+   "path": "tiles/structure_8.png",
+   "bytes": 1894,
+   "size": [
+    128,
+    64
+   ],
+   "indexed": true,
+   "transparent_index_0": true
+  },
+  {
+   "path": "preview/app_icon.png",
+   "bytes": 2579,
+   "size": [
+    600,
+    270
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/cards.png",
+   "bytes": 60785,
+   "size": [
+    1320,
+    660
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/cells_clone_tints_16.png",
+   "bytes": 35574,
+   "size": [
+    712,
+    1436
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/cells_clone_tints_8.png",
+   "bytes": 23730,
+   "size": [
+    712,
+    1436
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/cells_epithelium_16.png",
+   "bytes": 22561,
+   "size": [
+    592,
+    1436
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/cells_epithelium_8.png",
+   "bytes": 16993,
+   "size": [
+    592,
+    1436
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/cells_other_16.png",
+   "bytes": 13998,
+   "size": [
+    692,
+    806
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/cells_other_8.png",
+   "bytes": 10900,
+   "size": [
+    692,
+    806
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/contact_sheet.png",
+   "bytes": 66522,
+   "size": [
+    1280,
+    1270
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/font.png",
+   "bytes": 5191,
+   "size": [
+    740,
+    214
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/icons_1.png",
+   "bytes": 21248,
+   "size": [
+    768,
+    660
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/icons_2.png",
+   "bytes": 23830,
+   "size": [
+    768,
+    660
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/icons_3.png",
+   "bytes": 2942,
+   "size": [
+    768,
+    100
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/layers.png",
+   "bytes": 20560,
+   "size": [
+    660,
+    576
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/map_key.png",
+   "bytes": 17144,
+   "size": [
+    1016,
+    612
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/mock_screen.png",
+   "bytes": 56531,
+   "size": [
+    640,
+    480
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/mock_screen_2x.png",
+   "bytes": 78060,
+   "size": [
+    1280,
+    960
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/mock_screen_colourblind.png",
+   "bytes": 56487,
+   "size": [
+    640,
+    480
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/palette_colourblind.png",
+   "bytes": 7616,
+   "size": [
+    764,
+    496
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/palette_default.png",
+   "bytes": 7503,
+   "size": [
+    764,
+    496
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/splash.png",
+   "bytes": 104121,
+   "size": [
+    640,
+    480
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/structure_16.png",
+   "bytes": 20054,
+   "size": [
+    872,
+    1156
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/structure_8.png",
+   "bytes": 16066,
+   "size": [
+    872,
+    1156
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/title_screen.png",
+   "bytes": 29643,
+   "size": [
+    640,
+    480
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "preview/ui.png",
+   "bytes": 9466,
+   "size": [
+    792,
+    795
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
+   "path": "samples/map_breast_contained_acidity.png",
+   "bytes": 4386,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_angio.png",
+   "bytes": 4386,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_clone.png",
+   "bytes": 14084,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_growth.png",
+   "bytes": 5353,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_immune.png",
+   "bytes": 7482,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_inflam.png",
+   "bytes": 7830,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_nutrients.png",
+   "bytes": 9822,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_oxygen.png",
+   "bytes": 8168,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_pressure.png",
+   "bytes": 4481,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_structure.png",
+   "bytes": 15399,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_contained_supply.png",
+   "bytes": 5271,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_healthy_structure.png",
+   "bytes": 14905,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_invasive_clone.png",
+   "bytes": 14268,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_breast_invasive_structure.png",
+   "bytes": 15483,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_colorectal_contained_clone.png",
+   "bytes": 13011,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_colorectal_contained_structure.png",
+   "bytes": 13736,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_colorectal_healthy_structure.png",
+   "bytes": 12553,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_colorectal_invasive_clone.png",
+   "bytes": 12857,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_colorectal_invasive_structure.png",
+   "bytes": 13897,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_lung_contained_clone.png",
+   "bytes": 16618,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_lung_contained_structure.png",
+   "bytes": 18033,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_lung_healthy_structure.png",
+   "bytes": 17867,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_lung_invasive_clone.png",
+   "bytes": 17341,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
+  {
+   "path": "samples/map_lung_invasive_structure.png",
+   "bytes": 18712,
+   "size": [
+    512,
+    320
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  }
+ ]
+}

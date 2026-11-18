@@ -1,0 +1,962 @@
+// The game screen: a fixed desktop of windows drawn on a 640 x 480 indexed surface.
+// This file knows nothing about the browser. A shell feeds it input and shows its surface,
+// so the same code runs headless for tests and screenshots.
+
+import { decodeTape, encodeTape } from '../core/codec';
+import { STREAM_NAMES } from '../core/rng';
+import type { Rules } from '../core/rules';
+import { newTape, Sim, type Notable, type Tape } from '../core/sim';
+import {
+  BARRIER, DEBRIS, H, MOD_COUNT, N, NONE, OXYGEN_MAX, STATE_NAMES, STRUCT_NAMES, TYPE_LABELS, W,
+} from '../core/world';
+import { ART, bevel, cloneRemap, drawText, P, ramp, sprite, spriteSize, Surface, textWidth } from './gfx';
+import { drawEdit, drawMap, LATER_LAYERS, LAYERS, type Layer } from './views';
+
+export interface Platform {
+  now(): number;
+  randomSeed(): number;
+  store(key: string, value: string): void;
+  fetch(key: string): string | null;
+  /** Show a tape code so the player can copy or share it. */
+  showCode(code: string): void;
+  /** Ask the player for a tape code; the shell then calls app.openCode. */
+  askCode(): void;
+}
+
+export interface Input {
+  mx: number;
+  my: number;
+  down: boolean;
+  pressed: boolean;
+  keys: string[];
+}
+
+interface MenuItem {
+  label: string;
+  key?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  run: () => void;
+}
+
+type Modal =
+  | { kind: 'text'; title: string; lines: string[] }
+  | { kind: 'pick'; tile: number }
+  | null;
+
+const SPEED_RATE = [0, 8, 120, 480, Infinity];
+const SPEED_ICON = ['time_pause', 'time_slow', 'time_play', 'time_fast', 'time_fastest'];
+const SPEED_TIP = ['Pause', 'Slow: 8 days a second', 'Play: 4 months a second', 'Fast: 16 months a second', 'As fast as it will go'];
+const MAX_TICK = 90 * 365;
+const EDIT_COLS = 12;
+const EDIT_ROWS = 6;
+const CAUSE_ICON = ['', 'cause_shed', 'cause_drift', 'cause_no_oxygen', 'replay_branch', 'layer_pressure'];
+const CAUSE_TEXT = ['', 'shed', 'turnover', 'no oxygen', 'replaced', 'crowded out'];
+const DICE_ICON = ['dice_layout', 'dice_mutation', 'dice_fate', 'dice_order', 'dice_immune', 'dice_host'];
+
+export function ageText(tick: number): string {
+  const y = Math.floor(tick / 365);
+  const m = Math.floor(((tick % 365) * 12) / 365);
+  return `${y} y ${m} m`;
+}
+
+const comma = (n: number): string => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+export class App {
+  readonly screen = new Surface(640, 480);
+  colourBlind = false;
+  sim!: Sim;
+  layer: Layer = 'structure';
+  paused = true;
+  speed = 2;
+  cx = 96; // top-left tile of the edit view
+  cy = 80;
+  tool: 'examine' | 'hit' = 'examine';
+  held = 1; // dice streams the player is holding; layout is always held
+  status = '';
+  private untilEvent = false;
+  private acc = 0;
+  private last = 0;
+  private menuOpen = -1;
+  private modal: Modal = null;
+  private busy: { target: number; label: string; from: number } | null = null;
+  private toast = '';
+  private toastUntil = 0;
+  private tip = '';
+  private events: { tick: number; text: string; kind: Notable['kind'] | 'action' }[] = [];
+  private eventsUpTo = 0;
+  private block = false;
+  private input: Input = { mx: 0, my: 0, down: false, pressed: false, keys: [] };
+  private lastAuto = 0;
+  private autoTick = -1;
+  private cursor = 'cursor_arrow';
+  private wasDown = false;
+  private title = true; // the opening picture is showing
+
+  constructor(private rules: Rules, private platform: Platform, private defaultRarity: number, private rarityLabels: string[]) {
+    this.newRun(platform.randomSeed());
+  }
+
+  /** Leaves the opening picture for the desktop. */
+  private begin(): void {
+    if (!this.title) return;
+    this.title = false;
+    this.say(this.rules.placeholder ? 'Bench rules are a placeholder, not biology. Press Space to start.' : 'Press Space to start.', 12000);
+  }
+
+  // ------------------------------------------------------------------ runs and tapes
+
+  private attach(sim: Sim): void {
+    this.sim = sim;
+    this.events = [];
+    this.eventsUpTo = 0;
+    this.untilEvent = false;
+    this.acc = 0;
+    sim.onNotable = (n) => this.note(n);
+  }
+
+  newRun(seed: number): void {
+    const rarity = this.sim ? this.sim.world.rarity : this.defaultRarity;
+    this.attach(new Sim(this.rules, newTape(this.rules, seed, rarity)));
+    this.paused = true;
+    this.focusFirstDuct();
+  }
+
+  private focusFirstDuct(): void {
+    // start the edit view on the main duct, a third of the way in
+    const w = this.sim.world;
+    for (let y = 0; y < H; y++) {
+      const i = y * W + 70;
+      if (w.type[i] !== NONE && w.type[i] <= BARRIER) {
+        this.cx = 70 - EDIT_COLS / 2;
+        this.cy = Math.max(0, Math.min(H - EDIT_ROWS, y - 1));
+        return;
+      }
+    }
+  }
+
+  tapeCode(): string {
+    return encodeTape(this.sim.exportTape());
+  }
+
+  /** Loads a tape from its code and replays it to where it was saved. */
+  openCode(code: string): boolean {
+    let tape: Tape;
+    try {
+      tape = decodeTape(code);
+      this.attach(new Sim(this.rules, tape));
+    } catch (e) {
+      this.modal = { kind: 'text', title: 'That tape could not be opened', lines: wrap(String((e as Error).message), 46) };
+      return false;
+    }
+    this.paused = true;
+    this.title = false;
+    this.focusFirstDuct();
+    if (tape.end > 0) this.busy = { target: tape.end, label: 'Replaying the tape', from: 0 };
+    return true;
+  }
+
+  private save(): void {
+    const code = this.tapeCode();
+    this.platform.store('toc.save', code);
+    this.say(`Saved. The whole tape is ${comma(code.length)} characters.`);
+  }
+
+  private load(key: string): void {
+    const code = this.platform.fetch(key);
+    if (!code) this.say('Nothing has been saved yet.');
+    else if (this.openCode(code)) this.say('Loaded.');
+  }
+
+  private act(a: Parameters<Sim['act']>[0], text: string): void {
+    const branched = this.sim.world.tick < this.sim.end;
+    this.sim.act(a);
+    if (branched) {
+      this.events = this.events.filter((e) => e.tick <= this.sim.world.tick);
+      this.eventsUpTo = this.sim.world.tick;
+    }
+    this.events.push({ tick: this.sim.world.tick, text, kind: 'action' });
+    this.say(branched ? text + ' A new branch starts here.' : text);
+  }
+
+  private note(n: Notable): void {
+    if (n.tick <= this.eventsUpTo) return;
+    const L = this.sim.world.lineages;
+    const label = this.changeLabel(n.lineage);
+    let text: string;
+    if (n.kind === 'born') text = `L${n.lineage} appeared: ${label}.`;
+    else if (n.kind === 'milestone') text = `L${n.lineage} (${label}) reached ${n.size} tiles.`;
+    else text = `L${n.lineage} was lost (${CAUSE_TEXT[L.cause[n.lineage]]}) after reaching ${n.size} tiles.`;
+    const quiet = n.kind === 'born' && this.isNeutral(n.lineage);
+    this.events.push({ tick: n.tick, text, kind: n.kind });
+    if (this.events.length > 400) this.events.splice(0, this.events.length - 400);
+    if (!quiet && this.untilEvent && !this.busy) {
+      this.untilEvent = false;
+      this.paused = true;
+      this.say(text, 8000);
+      this.focusLineage(n.lineage);
+    }
+  }
+
+  private isNeutral(id: number): boolean {
+    const c = this.sim.world.lineages.change[id];
+    if (c < 0) return true;
+    const m = this.sim.rules.changeMods;
+    for (let k = 0; k < MOD_COUNT; k++) if (m[c * MOD_COUNT + k] !== 0) return false;
+    return true;
+  }
+
+  private changeLabel(id: number): string {
+    const c = this.sim.world.lineages.change[id];
+    return c < 0 ? 'normal tissue' : this.sim.rules.src.changes[c].label;
+  }
+
+  private focusLineage(id: number): boolean {
+    const w = this.sim.world;
+    for (let i = 0; i < N; i++) {
+      if (w.lin[i] === id && w.type[i] !== NONE && w.type[i] <= BARRIER) {
+        this.cx = Math.max(0, Math.min(W - EDIT_COLS, (i % W) - EDIT_COLS / 2));
+        this.cy = Math.max(0, Math.min(H - EDIT_ROWS, Math.floor(i / W) - EDIT_ROWS / 2));
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private say(text: string, ms = 5000): void {
+    this.toast = text;
+    this.toastUntil = this.platform.now() + ms;
+  }
+
+  private seekTo(tick: number, label: string): void {
+    tick = Math.max(0, Math.min(this.sim.end, tick));
+    this.untilEvent = false;
+    this.paused = true;
+    this.busy = { target: tick, label, from: Math.min(tick, this.sim.world.tick) };
+  }
+
+  private setRarity(v: number): void {
+    const max = this.sim.rules.hit.length - 1;
+    v = Math.max(0, Math.min(max, v));
+    if (v === this.sim.world.rarity) return;
+    this.act({ t: 0, a: 'rarity', v }, `Rarity set to ${this.rarityLabels[v]}.`);
+  }
+
+  private reroll(): void {
+    const m = ~this.held & 0b111110;
+    if (m === 0) {
+      this.say('Every die is held. Release one to re-roll it.');
+      return;
+    }
+    const names = STREAM_NAMES.filter((_, s) => m & (1 << s)).join(', ');
+    this.act({ t: 0, a: 'reseed', m, s: this.platform.randomSeed() }, `Re-rolled from here: ${names}.`);
+  }
+
+  // ------------------------------------------------------------------ one frame
+
+  frame(input: Input): void {
+    const now = this.platform.now();
+    const dt = this.last ? Math.min(100, now - this.last) : 16;
+    this.last = now;
+    this.input = input;
+    this.tip = '';
+    this.cursor = 'cursor_arrow';
+    if (this.title) {
+      // any ordinary key or a click moves on; the key is used up, so Space does not also start the run
+      if (input.pressed || input.keys.some((k) => k.length === 1 || k === 'Enter' || k === 'Escape')) this.begin();
+      else this.drawTitle(now);
+      this.wasDown = input.down;
+      if (this.title) return;
+      input = { ...input, pressed: false, keys: [] };
+      this.input = input;
+    }
+    this.keys(input.keys);
+    this.advance(dt, now);
+    this.block = this.menuOpen >= 0 || this.modal !== null || this.busy !== null;
+    this.draw(now);
+    if (now - this.lastAuto > 15000 && this.sim.end !== this.autoTick && !this.busy) {
+      this.lastAuto = now;
+      this.autoTick = this.sim.end;
+      this.platform.store('toc.auto', this.tapeCode());
+    }
+    this.wasDown = input.down;
+  }
+
+  private advance(dt: number, now: number): void {
+    const sim = this.sim;
+    if (this.busy) {
+      this.cursor = 'cursor_wait';
+      if (sim.seek(this.busy.target, 14, () => this.platform.now())) this.busy = null;
+      if (sim.world.tick > this.eventsUpTo) this.eventsUpTo = sim.world.tick;
+      return;
+    }
+    if (this.paused || this.modal) return;
+    const rate = this.untilEvent ? Infinity : SPEED_RATE[this.speed];
+    let n: number;
+    if (rate === Infinity) n = 1 << 20;
+    else {
+      this.acc += (rate * dt) / 1000;
+      n = Math.floor(this.acc);
+      this.acc -= n;
+    }
+    const stopAt = now + 12;
+    for (let k = 0; k < n; k++) {
+      if (sim.world.tick >= MAX_TICK) {
+        this.paused = true;
+        this.untilEvent = false;
+        this.say('This run has reached 90 years. Rewind, branch, or start a new run.', 10000);
+        break;
+      }
+      sim.step();
+      if (this.paused) break; // a notable event stopped the run
+      if ((k & 7) === 7 && this.platform.now() > stopAt) {
+        this.acc = 0;
+        break;
+      }
+    }
+    if (sim.world.tick > this.eventsUpTo) this.eventsUpTo = sim.world.tick;
+  }
+
+  private keys(keys: string[]): void {
+    for (const k of keys) {
+      if (this.modal) {
+        if (k === 'Escape' || k === 'Enter' || k === ' ') this.modal = null;
+        continue;
+      }
+      if (this.busy) continue;
+      if (k === 'Escape') this.menuOpen = -1;
+      else if (k === ' ') this.togglePause();
+      else if (k === '+' || k === '=') this.speed = Math.min(4, this.speed + 1);
+      else if (k === '-') this.speed = Math.max(1, this.speed - 1);
+      else if (k >= '1' && k <= '4') this.layer = LAYERS[Number(k) - 1].id;
+      else if (k === 'u') this.runUntil();
+      else if (k === 'e') this.tool = 'examine';
+      else if (k === 'm') this.tool = 'hit';
+      else if (k === 'r') this.reroll();
+      else if (k === 'b') this.seekTo(this.sim.world.tick - 365, 'Rewinding a year');
+      else if (k === 's') this.save();
+      else if (k === 'l') this.load('toc.save');
+      else if (k === 'n') this.newRun(this.platform.randomSeed());
+      else if (k === 'ArrowLeft') this.cx = Math.max(0, this.cx - 2);
+      else if (k === 'ArrowRight') this.cx = Math.min(W - EDIT_COLS, this.cx + 2);
+      else if (k === 'ArrowUp') this.cy = Math.max(0, this.cy - 2);
+      else if (k === 'ArrowDown') this.cy = Math.min(H - EDIT_ROWS, this.cy + 2);
+    }
+  }
+
+  private togglePause(): void {
+    this.paused = !this.paused;
+    this.untilEvent = false;
+    this.toastUntil = 0;
+  }
+
+  private runUntil(): void {
+    this.untilEvent = true;
+    this.paused = false;
+    this.say('Running until something happens…', 60000);
+  }
+
+  // ------------------------------------------------------------------ small widgets
+
+  private over(x: number, y: number, w: number, h: number): boolean {
+    const i = this.input;
+    return i.mx >= x && i.my >= y && i.mx < x + w && i.my < y + h;
+  }
+
+  private hot(x: number, y: number, w: number, h: number): boolean {
+    return !this.block && this.over(x, y, w, h);
+  }
+
+  private window(x: number, y: number, w: number, h: number, title: string): void {
+    const s = this.screen;
+    s.rect(x, y, w, h, P('black'));
+    bevel(s, x + 1, y + 1, w - 2, h - 2);
+    s.rect(x + 2, y + 2, w - 4, 11, P('title'));
+    s.hline(x + 2, y + 2, w - 4, P('title_hi'));
+    s.hline(x + 2, y + 12, w - 4, P('black'));
+    s.rect(x + 4, y + 4, 7, 7, P('black'));
+    bevel(s, x + 5, y + 5, 5, 5);
+    drawText(s, x + 14, y + 4, title, P('white'));
+  }
+
+  /** A square icon button. Returns true on the frame it is clicked. */
+  private button(x: number, y: number, icon: string, tip: string, on = false, disabled = false): boolean {
+    const s = this.screen;
+    const hot = this.hot(x, y, 20, 20) && !disabled;
+    s.rect(x, y, 20, 20, P('black'));
+    bevel(s, x + 1, y + 1, 18, 18, on || (hot && this.input.down));
+    sprite(s, ART.icons, icon, x + 2 + (on ? 1 : 0), y + 2 + (on ? 1 : 0));
+    if (disabled) for (let yy = 1; yy < 19; yy++) for (let xx = 1 + (yy & 1); xx < 19; xx += 2) s.set(x + xx, y + yy, P('face'));
+    if (this.hot(x, y, 20, 20)) this.tip = tip;
+    return hot && this.input.pressed;
+  }
+
+  private textButton(x: number, y: number, w: number, label: string, tip = ''): boolean {
+    const s = this.screen;
+    const hot = this.hot(x, y, w, 14);
+    s.rect(x, y, w, 14, P('black'));
+    bevel(s, x + 1, y + 1, w - 2, 12, hot && this.input.down);
+    drawText(s, x + Math.floor((w - textWidth(label)) / 2), y + 3, label, P('black'));
+    if (hot && tip) this.tip = tip;
+    return hot && this.input.pressed;
+  }
+
+  // ------------------------------------------------------------------ drawing
+
+  private draw(now: number): void {
+    const s = this.screen;
+    const w = this.sim.world;
+    // desktop
+    const dw = ART.widgets;
+    for (let y = 0; y < 480; y += 8) for (let x = 0; x < 640; x += 8) sprite(s, dw, 'desktop', x, y);
+    this.status = '';
+    this.drawMapWindow();
+    this.drawLayers();
+    this.drawLog();
+    this.drawEditWindow();
+    this.drawTree();
+    this.drawTape();
+    this.drawRun();
+    this.drawMenuBar();
+    this.drawStatus(now);
+    if (now < this.toastUntil && this.toast) this.drawBanner();
+    if (this.menuOpen >= 0) this.drawMenu();
+    if (this.modal) this.drawModal();
+    if (this.busy) this.drawBusy();
+    if (this.tip && !this.block) this.drawTip();
+    // pointer
+    const hs = ART.hotspots[this.cursor];
+    sprite(s, ART.cursors, this.cursor, this.input.mx - hs[0], this.input.my - hs[1]);
+    void w;
+  }
+
+  /** The opening picture, with the few words that depend on the build. */
+  private drawTitle(now: number): void {
+    const s = this.screen;
+    s.data.set(ART.splash.surf.data);
+    const centre = (y: number, text: string, colour: number): void => {
+      drawText(s, Math.floor((640 - textWidth(text)) / 2), y, text, colour);
+    };
+    centre(96, 'A tissue-ecosystem sandbox. Nobody wins. Every run is a tape.', P('eos2'));
+    if (now % 1100 < 760) centre(451, 'Click or press any key to begin', P('white'));
+    centre(466, this.rules.placeholder ? 'First playable · bench rules are a placeholder, not biology' : 'First playable', this.rules.placeholder ? P('alert') : P('grey9'));
+    const hs = ART.hotspots.cursor_arrow;
+    sprite(s, ART.cursors, 'cursor_arrow', this.input.mx - hs[0], this.input.my - hs[1]);
+  }
+
+  private drawMapWindow(): void {
+    const s = this.screen;
+    const w = this.sim.world;
+    const label = LAYERS.find((l) => l.id === this.layer)!.label;
+    this.window(1, 12, 518, 337, `Map · Breast · ${label}`);
+    drawMap(s, 4, 26, w, this.layer);
+    // where the edit window is looking
+    const vx = 4 + this.cx * 2;
+    const vy = 26 + this.cy * 2;
+    s.frame(vx - 1, vy - 1, EDIT_COLS * 2 + 2, EDIT_ROWS * 2 + 2, P('black'));
+    s.frame(vx - 2, vy - 2, EDIT_COLS * 2 + 4, EDIT_ROWS * 2 + 4, P('select'));
+    if (this.layer === 'oxygen' || this.layer === 'pressure') {
+      s.rect(420, 330, 96, 14, P('black'));
+      s.rect(421, 331, 94, 12, P('paper'));
+      drawText(s, 424, 333, 'low', P('black'));
+      for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < 40; xx++) s.set(446 + xx, 333 + yy, ramp(this.layer, (xx * 255) / 39, xx, yy));
+      drawText(s, 490, 333, 'high', P('black'));
+    }
+    if (this.hot(4, 26, 512, 320)) {
+      this.cursor = 'cursor_hand';
+      const tx = Math.floor((this.input.mx - 4) / 2);
+      const ty = Math.floor((this.input.my - 26) / 2);
+      this.describe(ty * W + tx);
+      if (this.input.down) {
+        this.cx = Math.max(0, Math.min(W - EDIT_COLS, tx - EDIT_COLS / 2));
+        this.cy = Math.max(0, Math.min(H - EDIT_ROWS, ty - EDIT_ROWS / 2));
+      }
+    }
+  }
+
+  private describe(i: number): void {
+    const w = this.sim.world;
+    if (i < 0 || i >= N) return;
+    const parts = [`${i % W},${Math.floor(i / W)}`, STRUCT_NAMES[w.struct[i]]];
+    const t = w.type[i];
+    if (t !== NONE) {
+      if (t <= BARRIER) {
+        parts.push(`${TYPE_LABELS[t]} ×${w.pack[i]}`);
+        if (w.state[i]) parts.push(STATE_NAMES[w.state[i]]);
+        const id = w.lin[i];
+        parts.push(id ? `L${id} ${this.changeLabel(id)}` : 'normal');
+      } else parts.push(TYPE_LABELS[t]);
+    }
+    parts.push(`O2 ${Math.round((w.oxygen[i] * 100) / OXYGEN_MAX)}%`);
+    this.status = parts.join(' · ');
+  }
+
+  private drawLayers(): void {
+    const s = this.screen;
+    this.window(521, 12, 118, 204, 'Layers');
+    let y = 27;
+    LAYERS.forEach((l, k) => {
+      const on = l.id === this.layer;
+      if (on) s.rect(523, y, 114, 17, P('title'));
+      sprite(s, ART.icons, l.icon, 525, y);
+      drawText(s, 545, y + 5, l.label, on ? P('white') : P('black'));
+      drawText(s, 628, y + 5, String(k + 1), on ? P('title_hi') : P('shadow'));
+      if (this.hot(523, y, 114, 17)) {
+        this.tip = `Show ${l.label.toLowerCase()} (key ${k + 1})`;
+        if (this.input.pressed) this.layer = l.id;
+      }
+      y += 17;
+    });
+    for (const l of LATER_LAYERS) {
+      sprite(s, ART.icons, l.icon, 525, y);
+      // grey the icon out: these layers are not simulated yet
+      for (let yy = 0; yy < 16; yy++) for (let xx = yy & 1; xx < 16; xx += 2) s.set(525 + xx, y + yy, P('face'));
+      drawText(s, 545, y + 5, l.label, P('shadow'));
+      if (this.hot(523, y, 114, 17)) this.tip = `${l.label}: not in this build`;
+      y += 17;
+    }
+  }
+
+  private drawLog(): void {
+    const s = this.screen;
+    const w = this.sim.world;
+    this.window(521, 218, 118, 131, 'Extinction log');
+    const n = w.extinct.length;
+    if (n === 0) {
+      drawText(s, 527, 238, 'No lineage has', P('dark'));
+      drawText(s, 527, 248, 'been lost yet.', P('dark'));
+      return;
+    }
+    for (let k = 0; k < 6 && k < n; k++) {
+      const e = w.extinct[n - 1 - k];
+      const y = 233 + k * 19;
+      sprite(s, ART.icons, CAUSE_ICON[e.cause], 525, y);
+      drawText(s, 545, y, `L${e.lineage} ${CAUSE_TEXT[e.cause]}`, P('black'));
+      drawText(s, 545, y + 9, `${Math.floor(e.tick / 365)} y · peak ${e.peak}`, P('dark'));
+      if (this.hot(523, y, 114, 18)) this.tip = `L${e.lineage} · ${this.changeLabel(e.lineage)} · lost at ${ageText(e.tick)} · ${CAUSE_TEXT[e.cause]}`;
+    }
+  }
+
+  private drawEditWindow(): void {
+    const s = this.screen;
+    const w = this.sim.world;
+    const label = LAYERS.find((l) => l.id === this.layer)!.label;
+    this.window(1, 351, 218, 116, `Edit · ${label}`);
+    if (this.button(4, 366, 'view_examine', 'Examine: point at a tile to read it (E)', this.tool === 'examine')) this.tool = 'examine';
+    if (this.button(4, 386, 'event_mutate_here', 'Mutate here: give a group of cells a change (M)', this.tool === 'hit')) this.tool = 'hit';
+    if (this.button(4, 406, 'tool_biopsy', 'Biopsy: not in this build', false, true)) void 0;
+    if (this.button(4, 426, 'tool_trace', 'Trace: not in this build', false, true)) void 0;
+    if (this.button(4, 446, 'tool_measure', 'Measure: not in this build', false, true)) void 0;
+    s.rect(25, 365, 194 - 2, 98, P('black'));
+    drawEdit(s, 25, 366, w, this.cx, this.cy, EDIT_COLS, EDIT_ROWS, this.layer);
+    if (this.hot(25, 366, EDIT_COLS * 16, EDIT_ROWS * 16)) {
+      const k = Math.floor((this.input.mx - 25) / 16);
+      const j = Math.floor((this.input.my - 366) / 16);
+      const i = (this.cy + j) * W + this.cx + k;
+      sprite(s, ART.widgets, 'tile_cursor_16', 25 + k * 16, 366 + j * 16);
+      this.cursor = this.tool === 'hit' ? 'cursor_crosshair' : 'cursor_examine';
+      this.describe(i);
+      if (this.input.pressed && this.tool === 'hit') {
+        const t = w.type[i];
+        if (t !== NONE && t <= BARRIER) this.modal = { kind: 'pick', tile: i };
+        else this.say('There is no group of lining cells on that tile.');
+      }
+    }
+  }
+
+  private drawTree(): void {
+    const s = this.screen;
+    const w = this.sim.world;
+    const L = w.lineages;
+    this.window(221, 351, 148, 116, 'Clone tree');
+    const X = 224, Y = 365, WD = 142, HT = 99;
+    s.rect(X, Y, WD, HT, P('paper'));
+    // choose who to show: the largest living lineages, their ancestors, then the most recent losses
+    const chosen = new Set<number>([0]);
+    const alive: number[] = [];
+    for (let id = 1; id < L.count; id++) if (L.died[id] < 0) alive.push(id);
+    alive.sort((a, b) => L.tiles[b] - L.tiles[a] || a - b);
+    const addWithAncestors = (id: number, limit: number): void => {
+      const chain: number[] = [];
+      for (let k = id; k !== 0 && !chosen.has(k); k = L.parent[k]) chain.push(k);
+      if (chosen.size + chain.length <= limit) for (const k of chain) chosen.add(k);
+    };
+    for (const id of alive) addWithAncestors(id, 7);
+    const rowsMax = alive.length > 6 ? 9 : 10;
+    for (let k = w.extinct.length - 1; k >= 0 && chosen.size < rowsMax; k--) addWithAncestors(w.extinct[k].lineage, rowsMax);
+    const kids = new Map<number, number[]>();
+    for (const id of chosen) {
+      if (id === 0) continue;
+      let p = L.parent[id];
+      while (!chosen.has(p)) p = L.parent[p];
+      if (!kids.has(p)) kids.set(p, []);
+      kids.get(p)!.push(id);
+    }
+    const rows: number[] = [];
+    const visit = (id: number): void => {
+      rows.push(id);
+      for (const k of (kids.get(id) ?? []).sort((a, b) => L.born[a] - L.born[b])) visit(k);
+    };
+    visit(0);
+    const span = Math.max(1, w.tick);
+    const tx = (t: number): number => X + 5 + Math.floor((t * (WD - 14)) / span);
+    const rowY = new Map<number, number>();
+    rows.forEach((id, r) => rowY.set(id, Y + 6 + r * 9));
+    s.clip(X, Y, WD, HT);
+    for (const id of rows) {
+      const y = rowY.get(id)!;
+      const live = L.died[id] < 0;
+      const x0 = tx(L.born[id]);
+      const x1 = tx(live ? w.tick : L.died[id]);
+      const col = live ? P('black') : P('shadow');
+      s.hline(x0, y, x1 - x0 + 1, col);
+      if (id !== 0) {
+        let p = L.parent[id];
+        while (!chosen.has(p)) p = L.parent[p];
+        const py = rowY.get(p)!;
+        s.vline(x0, Math.min(py, y), Math.abs(py - y) + 1, col);
+        sprite(s, ART.widgets, 'node_hit', x0 - 2, y - 2);
+      }
+      if (live) sprite(s, ART.widgets, 'node_alive', x1 - 3, y - 3, id ? cloneRemap(id) : undefined);
+      else sprite(s, ART.widgets, 'node_extinct', x1 - 3, y - 3);
+      if (this.hot(X, y - 4, WD, 9)) {
+        s.unclip();
+        this.tip = id === 0
+          ? `Normal tissue · ${comma(L.tiles[0])} tiles`
+          : live
+            ? `L${id} · ${this.changeLabel(id)} · ${comma(L.tiles[id])} tiles · click to find it`
+            : `L${id} · ${this.changeLabel(id)} · lost at ${ageText(L.died[id])} (${CAUSE_TEXT[L.cause[id]]})`;
+        if (this.input.pressed && live && id !== 0 && this.focusLineage(id)) this.layer = 'clones';
+        s.clip(X, Y, WD, HT);
+      }
+    }
+    s.unclip();
+    const hidden = alive.length - rows.filter((id) => id !== 0 && L.died[id] < 0).length;
+    if (hidden > 0) drawText(s, X + 3, Y + HT - 9, `+${hidden} smaller alive`, P('dark'));
+  }
+
+  private drawTape(): void {
+    const s = this.screen;
+    const sim = this.sim;
+    const w = sim.world;
+    this.window(371, 351, 148, 116, 'Tape');
+    const X = 376, WD = 136, TY = 384;
+    const span = Math.max(365, sim.end);
+    const tx = (t: number): number => X + Math.floor((t * (WD - 1)) / span);
+    drawText(s, X, 368, 'age 0', P('dark'));
+    const endLabel = `age ${Math.floor(span / 365)}`;
+    drawText(s, X + WD - textWidth(endLabel), 368, endLabel, P('dark'));
+    for (let x = X; x < X + WD; x += 8) sprite(s, ART.widgets, 'timeline_track', x, TY);
+    // marks: the latest few dozen events, actions on top
+    const from = Math.max(0, this.events.length - 60);
+    for (let k = from; k < this.events.length; k++) {
+      const e = this.events[k];
+      if (e.kind === 'born') continue;
+      const name = e.kind === 'action' ? 'mark_action' : e.kind === 'lost' ? 'mark_snapshot' : 'mark_event';
+      const [, mh] = spriteSize(ART.widgets, name);
+      sprite(s, ART.widgets, name, tx(e.tick) - 2, TY - mh + 2);
+    }
+    for (const m of sim.tape.marks) sprite(s, ART.widgets, 'mark_bookmark', tx(m.t) - 2, TY - 4);
+    sprite(s, ART.widgets, 'playhead', tx(w.tick) - 3, TY - 8);
+    if (this.hot(X, TY - 10, WD, 20)) {
+      const t = Math.round(((this.input.mx - X) * span) / (WD - 1));
+      const near = this.events.find((e) => e.kind !== 'born' && Math.abs(tx(e.tick) - this.input.mx) <= 2);
+      this.tip = near ? `${ageText(near.tick)}: ${near.text}` : `Go to ${ageText(Math.min(t, sim.end))}`;
+      if (this.input.pressed) this.seekTo(t, t < w.tick ? 'Rewinding' : 'Playing forward');
+    }
+    // transport
+    const bx = 375;
+    if (this.button(bx, 400, 'replay_rewind', 'Back one year (B)')) this.seekTo(w.tick - 365, 'Rewinding a year');
+    if (this.button(bx + 20, 400, 'time_pause', 'Pause (Space)', this.paused)) {
+      this.paused = true;
+      this.untilEvent = false;
+    }
+    for (let sp = 1; sp <= 4; sp++) {
+      if (this.button(bx + 20 + sp * 20, 400, SPEED_ICON[sp], SPEED_TIP[sp], !this.paused && !this.untilEvent && this.speed === sp)) {
+        this.speed = sp;
+        this.paused = false;
+        this.untilEvent = false;
+        this.toastUntil = 0;
+      }
+    }
+    if (this.button(bx + 120, 400, 'time_run_until', 'Run until something happens (U)', this.untilEvent)) this.runUntil();
+    // dice
+    drawText(s, X, 426, 'Dice held', P('black'));
+    for (let d = 0; d < 6; d++) {
+      const x = X + d * 19;
+      const heldNow = (this.held & (1 << d)) !== 0;
+      sprite(s, ART.icons, DICE_ICON[d], x, 437);
+      if (heldNow) s.frame(x - 1, 436, 18, 18, P('alert'));
+      if (this.hot(x, 437, 16, 16)) {
+        this.tip = d === 0 ? 'Layout die: thrown once, at the start' : `${STREAM_NAMES[d]} die: ${heldNow ? 'held' : 'free'} · click to ${heldNow ? 'release' : 'hold'}`;
+        if (this.input.pressed && d !== 0) this.held ^= 1 << d;
+      }
+    }
+    if (this.button(bx + 120, 436, 'replay_reroll', 'Re-roll the free dice from this moment (R)')) this.reroll();
+  }
+
+  private drawRun(): void {
+    const s = this.screen;
+    const w = this.sim.world;
+    const L = w.lineages;
+    this.window(521, 351, 118, 116, 'Run');
+    sprite(s, ART.widgets, 'dial_base', 524, 366);
+    const top = this.sim.rules.hit.length - 1;
+    sprite(s, ART.widgets, `dial_pointer_${Math.round((w.rarity * 8) / Math.max(1, top))}`, 524, 366);
+    drawText(s, 562, 368, 'Rarity', P('black'), true);
+    drawText(s, 562, 379, this.rarityLabels[w.rarity], P('dark'));
+    if (this.textButton(562, 389, 16, '-', 'Fewer new lineages')) this.setRarity(w.rarity - 1);
+    if (this.textButton(580, 389, 16, '+', 'More new lineages')) this.setRarity(w.rarity + 1);
+    if (this.hot(524, 366, 33, 33)) this.tip = 'Rarity changes how often a new lineage starts, and nothing else';
+    let alive = 0;
+    for (let id = 1; id < L.count; id++) if (L.died[id] < 0) alive++;
+    drawText(s, 526, 408, `Lineages  ${comma(L.count - 1)}`, P('black'));
+    drawText(s, 526, 418, `alive ${alive} · lost ${comma(w.extinct.length)}`, P('dark'));
+    drawText(s, 526, 430, `Seed ${(this.sim.tape.seeds[0] >>> 0).toString(16).padStart(8, '0')}`, P('dark'));
+    if (this.textButton(526, 446, 52, 'New run', 'Throw every die again and start over (N)')) this.newRun(this.platform.randomSeed());
+    if (this.textButton(582, 446, 52, 'Share', 'Show this tape as a code to copy')) this.platform.showCode(this.tapeCode());
+  }
+
+  private menus(): { title: string; items: MenuItem[] }[] {
+    const p = this.platform;
+    return [
+      {
+        title: 'File',
+        items: [
+          { label: 'New run', key: 'N', run: () => this.newRun(p.randomSeed()) },
+          { label: 'Save', key: 'S', run: () => this.save() },
+          { label: 'Load', key: 'L', run: () => this.load('toc.save') },
+          { label: 'Resume last session', run: () => this.load('toc.auto') },
+          { label: 'Share this tape…', run: () => p.showCode(this.tapeCode()) },
+          { label: 'Open a tape code…', run: () => p.askCode() },
+        ],
+      },
+      {
+        title: 'Run',
+        items: [
+          { label: this.paused ? 'Play' : 'Pause', key: 'Space', run: () => this.togglePause() },
+          { label: 'Slower', key: '-', run: () => (this.speed = Math.max(1, this.speed - 1)) },
+          { label: 'Faster', key: '+', run: () => (this.speed = Math.min(4, this.speed + 1)) },
+          { label: 'Run until something happens', key: 'U', run: () => this.runUntil() },
+          { label: 'Back one year', key: 'B', run: () => this.seekTo(this.sim.world.tick - 365, 'Rewinding a year') },
+          { label: 'Back to the start', run: () => this.seekTo(0, 'Rewinding') },
+          { label: 'Re-roll the free dice', key: 'R', run: () => this.reroll() },
+          { label: 'Bookmark this moment', run: () => { this.sim.mark(ageText(this.sim.world.tick)); this.say('Bookmarked.'); } },
+        ],
+      },
+      {
+        title: 'Layers',
+        items: LAYERS.map((l, k) => ({ label: l.label, key: String(k + 1), checked: this.layer === l.id, run: () => (this.layer = l.id) })),
+      },
+      {
+        title: 'Options',
+        items: [
+          { label: 'Colour-blind-safe palette', checked: this.colourBlind, run: () => (this.colourBlind = !this.colourBlind) },
+          { label: 'Rarity: fewer lineages', run: () => this.setRarity(this.sim.world.rarity - 1) },
+          { label: 'Rarity: more lineages', run: () => this.setRarity(this.sim.world.rarity + 1) },
+        ],
+      },
+      {
+        title: 'Help',
+        items: [
+          { label: 'About this build', run: () => (this.modal = { kind: 'text', title: 'Tape of Cancer · first playable', lines: ABOUT }) },
+          { label: 'Keys', run: () => (this.modal = { kind: 'text', title: 'Keys', lines: KEYS }) },
+          { label: 'Title screen', run: () => { this.paused = true; this.title = true; } },
+        ],
+      },
+    ];
+  }
+
+  private menuX: number[] = [];
+
+  private drawMenuBar(): void {
+    const s = this.screen;
+    for (let x = 0; x < 640; x += 8) sprite(s, ART.widgets, 'menubar', x, 0);
+    const menus = this.menus();
+    let x = 6;
+    this.menuX = [];
+    menus.forEach((m, k) => {
+      const wd = textWidth(m.title) + 8;
+      this.menuX.push(x - 4);
+      const open = this.menuOpen === k;
+      if (open) s.rect(x - 4, 1, wd, 9, P('title'));
+      drawText(s, x, 2, m.title, open ? P('white') : P('black'));
+      const canOpen = !this.modal && !this.busy;
+      if (canOpen && this.over(x - 4, 0, wd, 11)) {
+        if (this.input.pressed) this.menuOpen = open ? -1 : k;
+        else if (this.menuOpen >= 0) this.menuOpen = k;
+      }
+      x += wd + 4;
+    });
+    const note = this.rules.placeholder ? 'Bench rules · placeholder, not biology' : `Rules ${this.sim.tape.rules}`;
+    drawText(s, 640 - textWidth(note) - 6, 2, note, this.rules.placeholder ? P('alert') : P('dark'));
+  }
+
+  private drawMenu(): void {
+    const s = this.screen;
+    const m = this.menus()[this.menuOpen];
+    const x = this.menuX[this.menuOpen];
+    const wd = Math.max(...m.items.map((it) => textWidth(it.label) + (it.key ? textWidth(it.key) + 18 : 0))) + 28;
+    const ht = m.items.length * 11 + 4;
+    s.rect(x + 2, 13, wd, ht, P('dark'));
+    s.rect(x, 11, wd, ht, P('black'));
+    bevel(s, x + 1, 12, wd - 2, ht - 2);
+    let inside = false;
+    m.items.forEach((it, k) => {
+      const y = 14 + k * 11;
+      const over = this.over(x + 1, y, wd - 2, 11);
+      if (over) {
+        inside = true;
+        s.rect(x + 2, y, wd - 4, 10, P('title'));
+      }
+      const col = over ? P('white') : P('black');
+      if (it.checked) drawText(s, x + 5, y + 1, '•', col);
+      drawText(s, x + 14, y + 1, it.label, col);
+      if (it.key) drawText(s, x + wd - textWidth(it.key) - 6, y + 1, it.key, over ? P('title_hi') : P('shadow'));
+      if (over && this.input.pressed) {
+        this.menuOpen = -1;
+        it.run();
+      }
+    });
+    if (this.input.pressed && !inside && this.input.my > 11) this.menuOpen = -1;
+  }
+
+  private drawStatus(now: number): void {
+    const s = this.screen;
+    const w = this.sim.world;
+    for (let x = 0; x < 640; x += 8) sprite(s, ART.widgets, 'statusbar', x, 469);
+    const left = `Age ${ageText(w.tick)} · day ${comma(w.tick)}`;
+    let x = drawText(s, 4, 471, left, P('black')) + 6;
+    for (let k = 1; k <= 4; k++) {
+      sprite(s, ART.widgets, !this.paused && (this.untilEvent || this.speed >= k) ? 'pip_on' : 'pip_off', x, 472);
+      x += 6;
+    }
+    x += 4;
+    if (w.tick < this.sim.end) x = drawText(s, x, 471, `replaying · tape runs to ${ageText(this.sim.end)}`, P('info')) + 6;
+    const text = this.status || (now < this.toastUntil ? this.toast : this.paused ? 'Paused' : '');
+    const room = Math.floor((640 - x - 6) / 6);
+    const shown = [...text].length > room ? [...text].slice(0, Math.max(0, room - 1)).join('') + '…' : text;
+    drawText(s, 640 - textWidth(shown) - 4, 471, shown, this.status ? P('dark') : P('black'));
+  }
+
+  /** The latest message, across the top of the map, so it is seen wherever the pointer is. */
+  private drawBanner(): void {
+    const s = this.screen;
+    const room = Math.floor(500 / 6);
+    const text = [...this.toast].length > room ? [...this.toast].slice(0, room - 1).join('') + '…' : this.toast;
+    const wd = textWidth(text) + 10;
+    const x = 4 + Math.floor((512 - wd) / 2);
+    s.rect(x, 29, wd, 13, P('black'));
+    s.rect(x + 1, 30, wd - 2, 11, P('paper'));
+    drawText(s, x + 5, 32, text, P('black'));
+  }
+
+  private drawTip(): void {
+    const s = this.screen;
+    const wd = textWidth(this.tip) + 8;
+    let x = this.input.mx + 10;
+    let y = this.input.my + 14;
+    if (x + wd > 638) x = 638 - wd;
+    if (x < 2) x = 2;
+    if (y + 13 > 468) y = this.input.my - 16;
+    s.rect(x, y, wd, 13, P('black'));
+    s.rect(x + 1, y + 1, wd - 2, 11, P('select'));
+    drawText(s, x + 4, y + 3, this.tip, P('black'));
+  }
+
+  private drawBusy(): void {
+    const s = this.screen;
+    const b = this.busy!;
+    const x = 220, y = 210, wd = 200, ht = 52;
+    this.window(x, y, wd, ht, b.label);
+    const total = Math.max(1, b.target - b.from);
+    const done = Math.max(0, Math.min(total, this.sim.world.tick - b.from));
+    s.rect(x + 10, y + 22, wd - 20, 10, P('black'));
+    s.rect(x + 11, y + 23, wd - 22, 8, P('grey4'));
+    s.rect(x + 11, y + 23, Math.floor(((wd - 22) * done) / total), 8, P('title'));
+    drawText(s, x + 10, y + 38, `${ageText(this.sim.world.tick)} of ${ageText(b.target)}`, P('black'));
+  }
+
+  private drawModal(): void {
+    const s = this.screen;
+    const m = this.modal!;
+    if (m.kind === 'text') {
+      const wd = Math.max(200, Math.max(...m.lines.map((l) => textWidth(l))) + 24, textWidth(m.title) + 40);
+      const ht = m.lines.length * 10 + 46;
+      const x = Math.floor((640 - wd) / 2);
+      const y = Math.floor((480 - ht) / 2);
+      this.window(x, y, wd, ht, m.title);
+      m.lines.forEach((l, k) => drawText(s, x + 12, y + 20 + k * 10, l, P('black')));
+      this.block = false;
+      if (this.textButton(x + wd - 52, y + ht - 20, 44, 'OK')) this.modal = null;
+      this.block = true;
+      return;
+    }
+    // pick a change for "Mutate here"
+    const changes = this.sim.rules.src.changes;
+    const wd = 230;
+    const ht = changes.length * 13 + 60;
+    const x = 205;
+    const y = Math.floor((480 - ht) / 2);
+    this.window(x, y, wd, ht, 'Mutate here');
+    drawText(s, x + 10, y + 19, 'Give this group of cells a change.', P('black'));
+    drawText(s, x + 10, y + 29, 'It opens a new lineage on the tape.', P('dark'));
+    changes.forEach((c, k) => {
+      const ry = y + 42 + k * 13;
+      const over = this.over(x + 6, ry, wd - 12, 13);
+      if (over) s.rect(x + 6, ry, wd - 12, 12, P('title'));
+      drawText(s, x + 12, ry + 2, c.label, over ? P('white') : P('black'));
+      if (over && this.input.pressed) {
+        const i = m.tile;
+        this.modal = null;
+        const before = this.sim.world.lineages.count;
+        this.act({ t: 0, a: 'hit', x: i % W, y: Math.floor(i / W), c: c.id }, `You gave a group a change: ${c.label}.`);
+        if (this.sim.world.lineages.count > before) this.layer = 'clones';
+      }
+    });
+    this.block = false;
+    if (this.textButton(x + wd - 60, y + ht - 20, 52, 'Cancel')) this.modal = null;
+    this.block = true;
+  }
+}
+
+function wrap(text: string, width: number): string[] {
+  const out: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    if ((line + ' ' + word).trim().length > width) {
+      out.push(line);
+      line = word;
+    } else line = (line + ' ' + word).trim();
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+const ABOUT = [
+  'A slice of breast tissue: a duct branching into a lobule,',
+  'in stroma and fat. Lineages of cells arise, compete and',
+  'mostly disappear. Every run is a tape that replays exactly.',
+  '',
+  'This build runs on BENCH RULES. They are a placeholder that',
+  'exercises the engine: generic lineages under an oxygen limit.',
+  'They are not biology and say nothing about any real tissue.',
+  '',
+  'Working: map, layers, examine, mutate here, clone tree,',
+  'extinction log, rewind, branch, re-roll, save, load, share.',
+  'Not yet: immune cells, acidity, vessels that grow, treatment.',
+];
+
+const KEYS = [
+  'Space      play or pause',
+  '+  -       faster, slower',
+  'U          run until something happens',
+  'B          back one year',
+  'R          re-roll the dice that are not held',
+  '1 2 3 4    structure, clones, oxygen, pressure',
+  'E  M       examine, mutate here',
+  'Arrows     move the edit view',
+  'S  L  N    save, load, new run',
+];
+
+export { DEBRIS };
