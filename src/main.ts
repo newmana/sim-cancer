@@ -1,11 +1,15 @@
 import { startShell } from './app/shell';
 import { newTape, Sim } from './core/sim';
-import { BENCH_RULES, DEFAULT_RARITY, RARITY_LABELS } from './rules/bench';
+import { BENCH_RULES } from './rules/bench';
+import { BREAST_RULES, DEFAULT_RARITY, RARITY_LABELS } from './rules/breast';
 
-const app = startShell(BENCH_RULES, DEFAULT_RARITY, RARITY_LABELS);
+// The game plays the breast rules. The bench rules stay in the build for the reference tape
+// below and for anyone who wants to watch the engine on its own.
+const app = startShell(BREAST_RULES, DEFAULT_RARITY, RARITY_LABELS);
 
 // For poking at a build from the browser console, and for checking that this browser
-// plays the reference tape to the same state as every other machine.
+// plays the reference tape to the same state as every other machine. The reference tape is
+// recorded on the bench rules, so this stays on them whatever the game is playing.
 Object.assign(window as unknown as Record<string, unknown>, {
   toc: app,
   tocReferenceHash: (seed = 12345, ticks = 500): string => {

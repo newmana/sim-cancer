@@ -50,8 +50,15 @@ const SPEED_TIP = ['Pause', 'Slow: 8 days a second', 'Play: 4 months a second', 
 const MAX_TICK = 90 * 365;
 const EDIT_COLS = 12;
 const EDIT_ROWS = 6;
-const CAUSE_ICON = ['', 'cause_shed', 'cause_drift', 'cause_no_oxygen', 'replay_branch', 'layer_pressure'];
-const CAUSE_TEXT = ['', 'shed', 'turnover', 'no oxygen', 'replaced', 'crowded out'];
+// One entry per CAUSE_ in world.ts. A cause added there without one here throws on the first
+// lineage that dies of it, so the two lists are kept side by side.
+export const CAUSE_ICON = [
+  '', 'cause_shed', 'cause_drift', 'cause_no_oxygen', 'replay_branch', 'layer_pressure',
+  'cause_drift', 'cause_detachment',
+];
+export const CAUSE_TEXT = [
+  '', 'shed', 'turnover', 'no oxygen', 'replaced', 'crowded out', 'outcompeted', 'dissolved',
+];
 const DICE_ICON = ['dice_layout', 'dice_mutation', 'dice_fate', 'dice_order', 'dice_immune', 'dice_host'];
 
 export function ageText(tick: number): string {
@@ -759,7 +766,7 @@ export class App {
       {
         title: 'Help',
         items: [
-          { label: 'About this build', run: () => (this.modal = { kind: 'text', title: 'Tape of Cancer · first playable', lines: ABOUT }) },
+          { label: 'About this build', run: () => (this.modal = { kind: 'text', title: 'Tape of Cancer · first playable', lines: about(this.rules) }) },
           { label: 'Keys', run: () => (this.modal = { kind: 'text', title: 'Keys', lines: KEYS }) },
           { label: 'Title screen', run: () => { this.paused = true; this.title = true; } },
         ],
@@ -933,17 +940,27 @@ function wrap(text: string, width: number): string[] {
   return out;
 }
 
-const ABOUT = [
+const about = (rules: Rules): string[] => [
   'A slice of breast tissue: a duct branching into a lobule,',
   'in stroma and fat. Lineages of cells arise, compete and',
   'mostly disappear. Every run is a tape that replays exactly.',
   '',
-  'This build runs on BENCH RULES. They are a placeholder that',
-  'exercises the engine: generic lineages under an oxygen limit.',
-  'They are not biology and say nothing about any real tissue.',
+  ...(rules.placeholder
+    ? [
+        `This build runs on ${rules.id.toUpperCase()} RULES, a placeholder that`,
+        'exercises the engine: generic lineages under an oxygen limit.',
+        'They are not biology and say nothing about any real tissue.',
+      ]
+    : [
+        `This build runs on the ${rules.tissue} rules, version ${rules.version}.`,
+        'The mechanisms are drawn from published work. The numbers are',
+        'first estimates. It is not a risk calculator and predicts',
+        'nothing about any person.',
+      ]),
   '',
-  'Working: map, layers, examine, mutate here, clone tree,',
-  'extinction log, rewind, branch, re-roll, save, load, share.',
+  'Working: map, layers, examine, mutate here, clone tree, extinction',
+  'log, the myoepithelial layer and invasion, rewind, branch, re-roll,',
+  'save, load, share.',
   'Not yet: immune cells, acidity, vessels that grow, treatment.',
 ];
 
