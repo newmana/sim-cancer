@@ -51,6 +51,12 @@ export interface Rules {
   };
   /** Chance per tick that a tile of debris is cleared. */
   debrisClear: number;
+  /**
+   * Odds, in parts per million, that a group wins a contest for a neighbouring tile held by
+   * another lineage at the same packing. 500000 is an even contest, which is drift: ground
+   * changes hands both ways and no lineage gains on average. The `replace` modifier shifts it.
+   */
+  replaceBase: number;
   hits: {
     /** Chance per division that the daughter group opens a new lineage, before the rarity dial. */
     perDivision: number;
@@ -76,6 +82,7 @@ export interface CompiledRules {
   anoxia: number;
   anoxiaDeath: number; // threshold
   debrisClear: number; // threshold
+  replaceBase: number; // parts per million; the `replace` modifier is added before the draw
   hit: Uint32Array; // threshold by rarity position
   changeWeights: Int32Array;
   changeTotal: number;
@@ -120,6 +127,7 @@ export function compileRules(r: Rules): CompiledRules {
     anoxia: r.oxygen.anoxia,
     anoxiaDeath: perMillion(r.oxygen.anoxiaDeath),
     debrisClear: perMillion(r.debrisClear),
+    replaceBase: r.replaceBase,
     hit: Uint32Array.from(r.hits.rarity.map((m) => perMillion(r.hits.perDivision * m))),
     changeWeights,
     changeTotal: changeWeights.reduce((a, b) => a + b, 0),
@@ -143,6 +151,9 @@ export function validateRules(r: Rules): string[] {
   if (!int(o.decayShift) || o.decayShift < 2 || o.decayShift > 10) p.push('oxygen.decayShift must be 2 to 10');
   if (!int(o.usePerCell) || o.usePerCell < 0) p.push('oxygen.usePerCell must be a whole number');
   if (!int(o.hypoxia) || !int(o.anoxia) || o.anoxia > o.hypoxia) p.push('oxygen.anoxia must not exceed oxygen.hypoxia');
+  if (!int(r.replaceBase) || r.replaceBase < 0 || r.replaceBase > 1000000) {
+    p.push('replaceBase must be a whole number of parts per million, 0 to 1000000');
+  }
   if (!r.hits.rarity.length) p.push('hits.rarity needs at least one dial position');
   if (!r.changes.length) p.push('at least one change is required');
   const seen = new Set<string>();

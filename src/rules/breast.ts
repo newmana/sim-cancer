@@ -17,7 +17,7 @@ import type { Rules } from '../core/rules';
 
 export const BREAST_RULES: Rules = {
   id: 'breast',
-  version: 1,
+  version: 2,
   tissue: 'breast',
   placeholder: false,
   layout: { generator: 'breast-duct-lobule' },
@@ -57,6 +57,12 @@ export const BREAST_RULES: Rules = {
   // Dead cells in a duct centre are cleared slowly: debris sits where comedo necrosis would be.
   debrisClear: 1200,
 
+  // An even contest between neighbouring lineages, which is drift. Vermeulen (2013) measured
+  // this directly in intestinal crypts: a wild-type stem cell replaces its neighbour about half
+  // the time, so neither gains, and a mutant one that wins more often still loses more often
+  // than not. The `replace` values on the changes below are the tilt away from even.
+  replaceBase: 500000,
+
   // Most divisions pass on nothing new. Of those that do, most changes do nothing either: the
   // weights below put four fifths of hits on a passenger. Over a lifetime at the lifelike
   // setting a breast should collect a handful of mutant lineages and almost never a cancer,
@@ -77,16 +83,16 @@ export const BREAST_RULES: Rules = {
       // The commonest driver in oestrogen-receptor-positive breast cancer. PI3K signalling
       // keeps the cell dividing without the signal it should be waiting for.
       id: 'breast-pik3ca',
-      label: 'PIK3CA: divides without waiting for a signal',
+      label: 'PIK3CA: divides without waiting for a signal, and holds ground',
       weight: 38,
-      mods: { divide: 6000 },
+      mods: { divide: 6000, replace: 120000 },
     },
     {
       // PTEN loss reaches the same pathway from the other side.
       id: 'breast-pten',
       label: 'PTEN lost: the same growth pathway, left on',
       weight: 8,
-      mods: { divide: 8000 },
+      mods: { divide: 8000, replace: 130000 },
     },
     {
       // Extra copies of the HER2 receptor. The strongest single push on division here, and the
@@ -94,19 +100,19 @@ export const BREAST_RULES: Rules = {
       id: 'breast-erbb2',
       label: 'ERBB2 amplified (HER2): a strong, constant growth signal',
       weight: 12,
-      mods: { divide: 14000 },
+      mods: { divide: 14000, replace: 200000 },
     },
     {
       id: 'breast-ccnd1',
       label: 'CCND1 amplified (cyclin D1): enters the cell cycle more readily',
       weight: 14,
-      mods: { divide: 7000 },
+      mods: { divide: 7000, replace: 100000 },
     },
     {
       id: 'breast-myc',
       label: 'MYC amplified: divides more and ignores crowding',
       weight: 10,
-      mods: { divide: 6000, crowd: 1 },
+      mods: { divide: 6000, crowd: 1, replace: 100000 },
     },
 
     // ---- losing the brakes
@@ -117,13 +123,13 @@ export const BREAST_RULES: Rules = {
       id: 'breast-tp53',
       label: 'TP53 lost: survives damage and low oxygen, ignores crowding',
       weight: 32,
-      mods: { lowOxygen: 90, crowd: 1 },
+      mods: { lowOxygen: 90, crowd: 1, replace: 60000 },
     },
     {
       id: 'breast-cdkn2a',
       label: 'CDKN2A lost: no longer stops when crowded',
       weight: 8,
-      mods: { crowd: 1, divide: 4000 },
+      mods: { crowd: 1, divide: 4000, replace: 80000 },
     },
 
     // ---- living in a filled duct
@@ -161,7 +167,7 @@ export const BREAST_RULES: Rules = {
       id: 'breast-gata3',
       label: 'GATA3: stays in the dividing compartment instead of maturing',
       weight: 12,
-      mods: { divide: 3000, shed: 2500 },
+      mods: { divide: 3000, shed: 2500, replace: 50000 },
     },
   ],
 
@@ -177,32 +183,35 @@ export const DEFAULT_RARITY = 3;
 //
 // - Healthy tissue holds. With hits off, the lining settles at about 93% of its starting size
 //   within three years and stays there out to ten, with no debris and no second lineage.
+//   Contests never fire in healthy tissue, because all of it is one lineage.
 // - Oxygen never stops healthy tissue. The lowest-supplied lined tile over the layout seeds the
 //   test suite uses is 368, above the `hypoxia` of 300.
-// - Most lineages fail. Over a 90-year life at the lifelike setting a run opens about 5
-//   lineages and loses all of them, the largest having reached 2 tiles. At the compressed
-//   setting it opens about 60, of which the largest reaches 120 to 450 tiles, and at the
-//   frequent setting about 190, with a duct-filling lesion of 500 tiles or more in four runs
-//   out of six.
+// - Most lineages fail. Over a 90-year life at the lifelike setting a run opens one or two
+//   lineages, the largest reaching one or two tiles, and loses all of them. At the compressed
+//   setting it opens about 60, of which the largest reaches 390 to 620 tiles, and at the
+//   frequent setting about 200, where the largest has run from 330 to 1,200.
 // - Stacking is what builds a lesion. One change is rarely enough: a group carrying anoikis
-//   resistance, TP53 loss and ERBB2 together grows past 500 tiles in ten years and 2,500 in
-//   forty, and goes hypoxic and then necrotic at its centre on the way.
+//   resistance, TP53 loss and ERBB2 together passes 590 tiles in ten years and 2,600 in forty,
+//   and goes hypoxic and then necrotic at its centre on the way.
+// - The centre of a lesion runs out of oxygen. Measured on that grown lesion, 3% of its cells
+//   one tile in are below `hypoxia` and cannot divide, 15% three tiles in and 41% four tiles
+//   in, with debris where cells have died outright.
 //
-// One honest weakness, which is the engine's and not the biology's. A change that only raises
-// `divide` barely shows: a group that is already full can only divide into a vacancy, so a
-// faster-dividing clone has to wait for a neighbour to be lost like everyone else, and the
-// advantage it gets is small. PIK3CA, PTEN, ERBB2 and CCND1 therefore behave almost like
-// passengers on their own, and only tell once a clone can also crowd or spread. Some of that
-// is real (a driver's advantage per division is modest, and a crowded sheet does hold a clone
-// back), but the engine overstates it, because there is no competition for a niche: in tissue
-// a faster-dividing stem cell wins its niche more often rather than waiting for a vacancy.
-// Biased drift within a niche is the mechanism to add, and it belongs in the list below.
+// `replace` is what makes the growth-signalling changes mean anything. Before the engine had
+// contests, a clone could only divide into a vacancy, so a faster-dividing group had to wait
+// for a neighbour to die of its own accord and PIK3CA, PTEN, ERBB2 and CCND1 behaved almost
+// like passengers. The values here are read off Vermeulen (2013), who measured a mutant stem
+// cell replacing its wild-type neighbour about 78 times in 100 against an even 50: a tilt of
+// 280,000 parts per million is the strongest single driver in that work, so the strongest
+// change here sits below it and the rest are scaled down from there. Planted on its own and
+// followed for ten years, a passenger is lost about half the time and never passes two tiles;
+// a clone with PIK3CA is lost a quarter of the time and reaches six; one with ERBB2 is not
+// lost at all and reaches thirty. A tilt on its own is still usually lost, which is the point
+// Vermeulen makes and the reason most lineages here end in the extinction log.
 
 // Mechanisms this file needs and the engine does not have yet. Each wants its own modifier,
 // its own tests and an issue of its own before any change here can claim it.
 //
-// - Biased drift within a niche, so that a change which only raises `divide` can win ground
-//   instead of waiting for a vacancy. See the note above.
 // - Two hits for a tumour suppressor. TP53, PTEN, CDKN2A and the BRCA genes only count when
 //   both copies are gone, and an inherited first hit is what makes a carrier different.
 // - Hormones. Oestrogen and progesterone drive the breast's growth signal; the menstrual

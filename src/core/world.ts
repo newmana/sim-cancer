@@ -68,7 +68,8 @@ export const CAUSE_TURNOVER = 2;
 export const CAUSE_OXYGEN = 3;
 export const CAUSE_REPLACED = 4; // every group now belongs to a descendant lineage
 export const CAUSE_CROWDED = 5; // pushed out by a fuller neighbour of another lineage
-export const CAUSE_NAMES = ['', 'shed', 'turnover', 'oxygen', 'replaced', 'crowded out'] as const;
+export const CAUSE_OUTCOMPETED = 6; // lost a contest for its tile with a neighbouring lineage
+export const CAUSE_NAMES = ['', 'shed', 'turnover', 'oxygen', 'replaced', 'crowded out', 'outcompeted'] as const;
 
 // ---- lineage modifiers: the numeric hooks a rules file can move
 export const MOD_DIVIDE = 0; // adds to the chance of dividing, in parts per million per tick
@@ -76,8 +77,9 @@ export const MOD_CROWD = 1; // extra packing allowed above the cell type's norma
 export const MOD_SPREAD = 2; // above zero: daughters may settle on open lumen
 export const MOD_LOW_OXYGEN = 3; // lowers both oxygen thresholds, in field units
 export const MOD_SHED = 4; // subtracts from the chance of shedding, in parts per million per tick
-export const MOD_COUNT = 5;
-export const MOD_NAMES = ['divide', 'crowd', 'spread', 'lowOxygen', 'shed'] as const;
+export const MOD_REPLACE = 5; // adds to the odds of winning a contest for a neighbour's tile, in ppm
+export const MOD_COUNT = 6;
+export const MOD_NAMES = ['divide', 'crowd', 'spread', 'lowOxygen', 'shed', 'replace'] as const;
 
 export const OXYGEN_MAX = 4096;
 

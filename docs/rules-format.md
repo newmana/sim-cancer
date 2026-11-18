@@ -29,6 +29,7 @@ It will grow as the engine gains mechanisms. `src/rules/bench.ts` is a complete 
 | `oxygen.hypoxia` | Below this a group cannot divide |
 | `oxygen.anoxia`, `oxygen.anoxiaDeath` | Below this a group dies, at this rate, leaving debris |
 | `debrisClear` | Rate at which a tile of debris is cleared |
+| `replaceBase` | Odds, in parts per million, that a group wins a contest for a neighbouring tile of another lineage at the same packing. `500000` is an even contest, which is drift |
 | `hits.perDivision` | Chance per division that the daughter group opens a new lineage |
 | `hits.rarity` | Multiplier for each position of the rarity dial. It scales hits and nothing else |
 | `changes` | The list a hit draws from: `id`, `label`, `weight`, `mods` |
@@ -46,8 +47,9 @@ adds its own, so changes stack down a family line.
 | `spread` | flag | Above zero, daughters may settle on open lumen |
 | `lowOxygen` | oxygen units | Subtracted from both oxygen thresholds |
 | `shed` | parts per million | Subtracted from the chance of shedding |
+| `replace` | parts per million | Added to the odds of winning a contest for a neighbour's tile, and subtracted when that neighbour is the one being challenged. A clone with `replace` of 280000 takes a tile from ordinary tissue about 78 times in 100 and holds its own about as often |
 
-These five are all the engine offers today. A rules file that needs a mechanism the engine
+These six are all the engine offers today. A rules file that needs a mechanism the engine
 lacks (a signal that gates division, a barrier that can be dissolved, an immune cell that
 kills) needs that mechanism added to the engine first, with its own modifier and tests.
 
@@ -60,6 +62,10 @@ kills) needs that mechanism added to the engine first, with its own modifier and
 3. A dividing group fills its own tile first. A full group pushes its daughter into a random
    neighbour: an empty bed, a group of its own lineage with room, or a thinner group of another
    lineage, which is pushed out.
+   A neighbour of another lineage at the same packing is contested instead, and the loser of
+   the contest gives up a cell, which may be the challenger's own. At `replaceBase` alone the
+   contest is even and ground changes hands both ways without either lineage gaining: that is
+   drift, and it is why most new lineages are lost even when nothing is wrong with them.
 4. Rarely, the daughter group carries a new change and opens a lineage.
 5. A lineage whose last tile goes is closed, with the cause.
 
