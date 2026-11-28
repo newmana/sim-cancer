@@ -25,12 +25,12 @@ def grid(sheet, cell, pad_bg, per_row, count, gap=1):
 
 def build():
     W = 640
-    c = Canvas(W, 700, P('grey3'))
+    c = Canvas(W, 900, P('grey3'))
     y = 4
     def head(t):
         nonlocal y
         c.text(4, y, t, P('white'), bold=True); y += 11
-    head('Tape of Cancer graphics 0.1: 256-colour palette, 640 x 480 screen, tiles at 2, 8 and 16 px')
+    head('SimCancer graphics 0.2: 256-colour palette, 640 x 480 screen, tiles at 2, 8 and 16 px')
     y += 2
     head('Icons, 16 px: 134')
     g = grid(load('icons/icons_16.png'), 16, P('face'), 36, 134); c.blit(g, 4, y); y += g.h + 6
@@ -61,6 +61,9 @@ def build():
     lg = load('title/logo.png')
     c.blit(lg, 268, y + 114)
     y += max(wsheet.h, 114 + lg.h) + 6
+    head('Portraits for the changes a lineage can carry, 144 px: 15 (the first four shown)')
+    ps = load('portraits/portraits.png').crop(0, 0, 576, 144)
+    c.blit(ps, 4, y); y += ps.h + 6
     out = c.crop(0, 0, W, y)
     preview(out, 'preview/contact_sheet.png', 2, bg='grey3')
     return out

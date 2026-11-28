@@ -1,6 +1,8 @@
-# Tape of Cancer: graphics pack 0.1
+# SimCancer: graphics pack 0.2
 
-Pixel art for the game described in the design document, as it stood on 18 November 2026.
+Pixel art for the game described in the design document. Version 0.2 (29 November 2026) follows
+the game's change of name from Tape of Cancer to SimCancer, with new lettering on the opening
+picture and a new logo, and adds a portrait for each change in the breast rules.
 Everything is original, drawn by the scripts in `tools/`, and stored as indexed PNG in one 256-colour palette.
 The pack is engine-neutral: PNG sheets with a JSON atlas beside each one.
 
@@ -16,6 +18,7 @@ The pack is engine-neutral: PNG sheets with a JSON atlas beside each one.
 | `assets/icons/` | 134 icons at 16 px, and the same sheet doubled to 32 px |
 | `assets/cards/` | Three tissue cards and nine scenario cards, 160 x 100 |
 | `assets/title/` | Opening picture (`splash.png`, 640 x 480), logo, a mock menu screen, app icon at 16, 32 and 64 px |
+| `assets/portraits/` | Fifteen portraits, 144 x 144, on one sheet: one for each change in the breast rules and a fallback |
 | `assets/samples/` | Sample whole-map renders of the three tissues |
 | `assets/preview/` | Labelled sheets and a mock screen for looking at. Not game assets |
 | `tools/` | The generator scripts |
@@ -42,17 +45,21 @@ The pack is engine-neutral: PNG sheets with a JSON atlas beside each one.
 - **Opening picture.** Painted, not placed pixel by pixel: each pixel gets a material (a dark-to-light run of palette colours)
   and a brightness, and ordered dither picks between neighbouring colours. It has no transparent pixels.
 - **Font.** Ink is index 2. Recolour by palette remap. Row 7 of each cell holds descenders.
+- **Portraits.** Painted like the opening picture, and opaque. Each is an emblem for what a change does:
+  ordinary cells are magenta, the lineage that has changed is gold, nuclei are blue, as on the opening picture.
+  A change in a rules file names its portrait with `picture`; `generic` is used when it names none.
+  `portraits.json` carries a one-line description of each picture.
 
 ## What is illustration only
 
-The sample maps, the pictures on the cards, the opening picture and the mock screen are drawn from simple geometry to set the look.
-They are not output of the simulation and show no biological result.
+The sample maps, the pictures on the cards, the opening picture, the portraits and the mock screen are drawn from simple geometry to set the look.
+They are not output of the simulation and show no biological result. No portrait is a micrograph.
 
 ## Not in this pack
 
 - Sound.
 - Charts (history graphs, fate chart, clone-tree lines). The game draws these from the palette; node and marker sprites are provided.
-- Art for individual genes. The traits panel uses the eleven trait icons with text.
+- Portraits for colon and lung changes. Those rules files do not exist yet.
 
 ## Rebuild
 
@@ -65,3 +72,4 @@ python3 art/tools/pack_game.py
 The build regenerates every file, checks that each asset uses the master palette, and rewrites the manifest.
 Scripts write to `assets/` beside `tools/`. After a rebuild, run `python3 tools/pack_game.py` to refresh the game's asset module.
 To add a cell type, state or icon, edit `tools/cells.py` or the `icons_*.py` files and rebuild.
+To add a portrait, write a function in `tools/build_portraits.py`, add it to `PORTRAITS`, and rebuild.

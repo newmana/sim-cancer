@@ -1,4 +1,4 @@
-"""Master 256-colour palette for Tape of Cancer.
+"""Master 256-colour palette for SimCancer.
 
 Index 0 is transparent. Every colour is snapped to the 6-bit-per-channel
 VGA DAC so the set could have been shown on 1990 hardware.

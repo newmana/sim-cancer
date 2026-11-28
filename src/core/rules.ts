@@ -19,13 +19,28 @@ export interface CellTypeRules {
 export interface ChangeRules {
   /** Stable identifier, recorded on tapes. Never reuse one for a different change. */
   id: string;
-  /** Shown to the player. */
+  /** Shown to the player wherever one line has to say it all: the event log, the clone tree. */
   label: string;
   /** Relative chance of being drawn when a hit lands. */
   weight: number;
   /** Which lineage modifiers this change moves, and by how much. */
   mods: Partial<Record<(typeof MOD_NAMES)[number], number>>;
+  // The rest is how the change presents itself where the player chooses one. All of it is
+  // optional and none of it reaches the engine, so editing it never changes a replay.
+  /** A short name for lists, such as 'TP53 lost'. Without one the label is used. */
+  name?: string;
+  /** Two or three words for the family the change belongs to, shown beside its name. */
+  group?: string;
+  /** A few sentences: what the change is, and what it does in this rules file. */
+  about?: string;
+  /** Name of a portrait in the art pack (art/assets/portraits). */
+  picture?: string;
+  /** Name of a 16-pixel icon in the art pack (art/assets/icons). */
+  icon?: string;
 }
+
+/** Longest `name`, `group` and `about` the interface has room for, in characters. */
+export const CHANGE_TEXT_LIMITS = { name: 30, group: 14, about: 300 } as const;
 
 export interface Rules {
   /** Name and version, stamped on every tape so old tapes replay under the rules they were made with. */
@@ -164,6 +179,14 @@ export function validateRules(r: Rules): string[] {
     for (const [k, v] of Object.entries(c.mods)) {
       if (!(MOD_NAMES as readonly string[]).includes(k)) p.push(`change ${c.id}: unknown modifier ${k}`);
       if (!int(v)) p.push(`change ${c.id}: modifier ${k} must be a whole number`);
+    }
+    for (const k of ['name', 'group', 'about', 'picture', 'icon'] as const) {
+      const v = c[k];
+      if (v === undefined) continue;
+      if (typeof v !== 'string' || !v) p.push(`change ${c.id}: ${k} must be text`);
+      else if (k in CHANGE_TEXT_LIMITS && v.length > CHANGE_TEXT_LIMITS[k as keyof typeof CHANGE_TEXT_LIMITS]) {
+        p.push(`change ${c.id}: ${k} is longer than ${CHANGE_TEXT_LIMITS[k as keyof typeof CHANGE_TEXT_LIMITS]} characters`);
+      }
     }
   }
   if (r.changes.every((c) => c.weight === 0)) p.push('at least one change needs a weight above zero');

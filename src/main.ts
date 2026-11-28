@@ -1,3 +1,4 @@
+import { pickLayout } from './app/app';
 import { startShell } from './app/shell';
 import { newTape, Sim } from './core/sim';
 import { BENCH_RULES } from './rules/bench';
@@ -12,6 +13,8 @@ const app = startShell(BREAST_RULES, DEFAULT_RARITY, RARITY_LABELS);
 // recorded on the bench rules, so this stays on them whatever the game is playing.
 Object.assign(window as unknown as Record<string, unknown>, {
   toc: app,
+  // where the parts of the "Mutate here" panel are, for scripts that click through it
+  tocPickLayout: () => pickLayout(BREAST_RULES.changes.length),
   tocReferenceHash: (seed = 12345, ticks = 500): string => {
     const sim = new Sim(BENCH_RULES, newTape(BENCH_RULES, seed, DEFAULT_RARITY));
     for (let k = 0; k < ticks; k++) sim.step();

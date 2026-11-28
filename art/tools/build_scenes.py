@@ -189,8 +189,8 @@ def app_icon(S=32):
 
 
 def logo():
-    t = 'TAPE OF CANCER'
-    k = 4
+    t = 'SimCancer'
+    k = 5
     W = text_w(t) * k + 12
     c = Canvas(W, 8 * k + 40)
     big_text(c, 6, 4, t, k, P('white'), P('eos3'), P('black'), P('title'))
@@ -216,9 +216,9 @@ def title_screen(cards, icons):
         for x in range(0, 640, 8):
             c.blit(dp, x, y)
     lg = logo()
-    c.blit(lg, (640 - lg.w) // 2, 34)
+    c.blit(lg, (640 - lg.w) // 2, 26)
     sub = 'A tissue-ecosystem sandbox. Nobody wins. Every run is a tape.'
-    c.text((640 - text_w(sub)) // 2, 34 + lg.h + 8, sub, P('eos2'))
+    c.text((640 - text_w(sub)) // 2, 26 + lg.h + 8, sub, P('eos2'))
     y = 168
     c.text(70, y - 12, 'Choose a tissue', P('white'), bold=True)
     for i, tissue in enumerate(scenes.GENERATORS):
@@ -237,7 +237,7 @@ def title_screen(cards, icons):
     c.text(240, 372, 'Depth', P('white'), bold=True)
     c.blit(ui.switch(False), 240, 388); c.text(266, 389, 'Expert panels', P('grey13'))
     c.blit(ui.switch(True), 240, 402); c.text(266, 403, 'Colour-blind-safe palette', P('grey13'))
-    foot = 'Draft art 0.1 · sample maps are illustrations, not simulation output'
+    foot = 'Draft art 0.2 · sample maps are illustrations, not simulation output'
     c.text((640 - text_w(foot)) // 2, 462, foot, P('grey9'))
     return c
 
@@ -281,7 +281,7 @@ def mock_screen(icons):
         else:
             c.text(x, 2, m, P('black'))
         x += text_w(m) + 12
-    c.text(640 - text_w('Tape of Cancer') - 6, 2, 'Tape of Cancer', P('dark'))
+    c.text(640 - text_w('SimCancer') - 6, 2, 'SimCancer', P('dark'))
     # status line
     for x in range(0, 640, 8):
         c.blit(els['statusbar'], x, 469)

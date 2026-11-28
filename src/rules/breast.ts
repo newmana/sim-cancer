@@ -12,6 +12,11 @@
 // modifier, it is named in MISSING at the foot of the file rather than faked with another.
 //
 // Scale: one tile is 25 µm, one tick is one day, rates are parts per million per tick.
+//
+// Each change also says how it presents itself where the player picks one: a short name, the
+// family it belongs to, a portrait and an icon from the art pack, and a few sentences. Those
+// sentences are what the player reads, so they follow the same rule as the numbers: say what is
+// established about the gene, then say plainly what this file makes of it.
 
 import type { Rules } from '../core/rules';
 
@@ -78,6 +83,12 @@ export const BREAST_RULES: Rules = {
       label: 'passenger change (no effect)',
       weight: 792,
       mods: {},
+      name: 'Passenger change',
+      group: 'no effect',
+      picture: 'passenger',
+      icon: 'fate_nothing',
+      about:
+        'Most mutations land where they do nothing: outside any gene, or in one this cell never uses. The lineage that carries one is marked on the tape but behaves exactly like its neighbours, so whether it spreads or vanishes is left to drift.',
     },
 
     // ---- growth signalling: the luminal route
@@ -88,6 +99,12 @@ export const BREAST_RULES: Rules = {
       label: 'PIK3CA: divides without waiting for a signal, and holds ground',
       weight: 38,
       mods: { divide: 6000, replace: 120000 },
+      name: 'PIK3CA mutated',
+      group: 'growth signal',
+      picture: 'pik3ca',
+      icon: 'trait_signal_independence',
+      about:
+        'PIK3CA makes the catalytic half of PI3K, a relay that passes growth signals on from receptors at the cell surface. Its hotspot mutations jam the relay on, so the cell divides without the signal it should wait for. It is the oncogene most often mutated in breast cancer.',
     },
     {
       // PTEN loss reaches the same pathway from the other side.
@@ -95,6 +112,12 @@ export const BREAST_RULES: Rules = {
       label: 'PTEN lost: the same growth pathway, left on',
       weight: 8,
       mods: { divide: 8000, replace: 130000 },
+      name: 'PTEN lost',
+      group: 'growth signal',
+      picture: 'pten',
+      icon: 'trait_brake_loss',
+      about:
+        'PTEN is the enzyme that switches the PI3K growth pathway back off. With both copies gone nothing resets the signal, so the pathway PIK3CA drives stays on from the other side. The engine has no two-hit logic yet: this change stands for losing the second copy.',
     },
     {
       // Extra copies of the HER2 receptor. The strongest single push on division here, and the
@@ -103,18 +126,36 @@ export const BREAST_RULES: Rules = {
       label: 'ERBB2 amplified (HER2): a strong, constant growth signal',
       weight: 12,
       mods: { divide: 14000, replace: 200000 },
+      name: 'ERBB2 amplified (HER2)',
+      group: 'growth signal',
+      picture: 'erbb2',
+      icon: 'trait_signal_independence',
+      about:
+        'ERBB2 makes HER2, a growth-factor receptor. Extra copies of the gene crowd the cell surface with receptors that pair up and signal with no growth factor present. About 15 to 20% of breast cancers are HER2-positive. It is the strongest single push on division in these rules.',
     },
     {
       id: 'breast-ccnd1',
       label: 'CCND1 amplified (cyclin D1): enters the cell cycle more readily',
       weight: 14,
       mods: { divide: 7000, replace: 100000 },
+      name: 'CCND1 amplified',
+      group: 'growth signal',
+      picture: 'ccnd1',
+      icon: 'trait_signal_independence',
+      about:
+        'CCND1 makes cyclin D1, which pairs with CDK4 and CDK6 to carry a cell past the checkpoint before it copies its DNA. Extra copies of the gene mean more cyclin D1, so the cell commits to dividing more readily. It is often amplified in oestrogen-receptor-positive breast cancer.',
     },
     {
       id: 'breast-myc',
       label: 'MYC amplified: divides more and ignores crowding',
       weight: 10,
       mods: { divide: 6000, crowd: 1, replace: 100000 },
+      name: 'MYC amplified',
+      group: 'growth signal',
+      picture: 'myc',
+      icon: 'trait_signal_independence',
+      about:
+        'MYC is a transcription factor that turns up hundreds of genes for growth at once: building ribosomes, burning fuel, entering the cell cycle. Extra copies raise the whole programme. Here the lineage divides more and packs in tighter than its neighbours.',
     },
 
     // ---- losing the brakes
@@ -126,12 +167,24 @@ export const BREAST_RULES: Rules = {
       label: 'TP53 lost: survives damage and low oxygen, ignores crowding',
       weight: 32,
       mods: { lowOxygen: 90, crowd: 1, replace: 60000 },
+      name: 'TP53 lost',
+      group: 'brake lost',
+      picture: 'tp53',
+      icon: 'trait_brake_loss',
+      about:
+        'p53, the guardian of the genome, halts or kills a cell with damaged DNA or under stress such as low oxygen. Without it the cell carries on regardless. TP53 is one of the two most often mutated genes in breast cancer, and is altered in most basal-like tumours.',
     },
     {
       id: 'breast-cdkn2a',
       label: 'CDKN2A lost: no longer stops when crowded',
       weight: 8,
       mods: { crowd: 1, divide: 4000, replace: 80000 },
+      name: 'CDKN2A lost',
+      group: 'brake lost',
+      picture: 'cdkn2a',
+      icon: 'trait_brake_loss',
+      about:
+        'CDKN2A makes p16, a brake on the same CDK4/6 step that cyclin D1 drives. It comes on when a cell is stressed or has divided too often, and holds it out of the cycle. With both copies lost the brake is gone: here the lineage no longer stops when it is crowded.',
     },
 
     // ---- living in a filled duct
@@ -143,6 +196,12 @@ export const BREAST_RULES: Rules = {
       label: 'glycolytic switch: keeps dividing where oxygen runs short',
       weight: 20,
       mods: { lowOxygen: 120 },
+      name: 'Glycolytic switch',
+      group: 'full duct',
+      picture: 'glycolysis',
+      icon: 'trait_glycolysis',
+      about:
+        'Not one gene but a change of metabolism. Cells deep in a filled duct are far from any vessel; those that ferment sugar, which needs no oxygen, keep dividing where their neighbours stall. A full duct selects for this rather than causing it. The acid it makes is not modelled yet.',
     },
     {
       // Luminal cells that lose their anchorage normally die. Surviving detachment is what lets
@@ -152,6 +211,12 @@ export const BREAST_RULES: Rules = {
       label: 'survives detachment: piles up in the lumen instead of being shed',
       weight: 16,
       mods: { shed: 3000, spread: 1 },
+      name: 'Survives detachment',
+      group: 'full duct',
+      picture: 'anoikis',
+      icon: 'trait_death_resistance',
+      about:
+        'A luminal cell that loses its hold on the layer beneath it normally dies, a safeguard called anoikis. Cells that survive letting go pile up in the open duct instead of being shed into it. This is the step that turns a thickened lining into a lesion that fills the duct.',
     },
 
     // ---- losing the shape of the tissue
@@ -162,6 +227,12 @@ export const BREAST_RULES: Rules = {
       label: 'CDH1 lost (lobular): cells no longer hold together in a sheet',
       weight: 14,
       mods: { spread: 1 },
+      name: 'CDH1 lost (lobular)',
+      group: 'tissue shape',
+      picture: 'cdh1',
+      icon: 'trait_plasticity',
+      about:
+        'CDH1 makes E-cadherin, the protein that zips neighbouring cells of a lining together. Losing it is the defining change of lobular breast cancer, whose cells let go of each other and travel in single file. Here daughters settle in the open duct instead of in an ordered sheet.',
     },
     // ---- getting out of the duct
     {
@@ -172,6 +243,12 @@ export const BREAST_RULES: Rules = {
       label: 'proteases: wears down the layer around the duct',
       weight: 14,
       mods: { dissolve: 7000 },
+      name: 'Proteases',
+      group: 'getting out',
+      picture: 'protease',
+      icon: 'trait_invasion',
+      about:
+        'Enzymes that digest the myoepithelial layer and the basement membrane around a duct. Not one gene: several are turned up together. On its own this opens a hole and nothing more. The cells still cannot live outside, and the layer repairs itself wherever the lineage is not at work on it.',
     },
     {
       // Surviving and growing in stroma is a separate step from making the hole, so this change
@@ -183,6 +260,12 @@ export const BREAST_RULES: Rules = {
       label: 'invasive: lives and grows outside the duct',
       weight: 10,
       mods: { invade: 1, divide: 2000 },
+      name: 'Invasive growth',
+      group: 'getting out',
+      picture: 'invasive',
+      icon: 'trait_invasion',
+      about:
+        'The ability to live and divide in stroma, outside the duct. It is a separate step from making the hole, and on its own it gets a lineage nowhere: the layer closes its gaps faster than they open. With proteases as well, a lineage can leave the duct and reach a vessel.',
     },
     {
       // GATA3 keeps a luminal cell luminal. Mutated, cells stay in the dividing compartment
@@ -191,6 +274,12 @@ export const BREAST_RULES: Rules = {
       label: 'GATA3: stays in the dividing compartment instead of maturing',
       weight: 12,
       mods: { divide: 3000, shed: 2500, replace: 50000 },
+      name: 'GATA3 mutated',
+      group: 'cell identity',
+      picture: 'gata3',
+      icon: 'trait_plasticity',
+      about:
+        'GATA3 is the transcription factor that makes a luminal cell luminal and keeps it so. It is among the most often mutated genes in oestrogen-receptor-positive breast cancer. Here mutant cells stay in the dividing compartment instead of maturing and being shed.',
     },
   ],
 

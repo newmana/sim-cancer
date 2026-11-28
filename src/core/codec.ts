@@ -3,6 +3,8 @@
 
 import type { Tape } from './sim';
 
+// TOC is from the project's first name, Tape of Cancer. It stays, so tapes shared before the
+// game became SimCancer still open. The same goes for the `toc.` keys saves are stored under.
 const PREFIX = 'TOC1.';
 
 function toBase64Url(bytes: Uint8Array): string {

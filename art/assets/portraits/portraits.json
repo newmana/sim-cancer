@@ -1,0 +1,114 @@
+{
+ "image": "portraits.png",
+ "cell": [
+  144,
+  144
+ ],
+ "frames": {
+  "passenger": {
+   "x": 0,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "about": "A stretch of DNA with one letter changed, and nothing else different."
+  },
+  "pik3ca": {
+   "x": 144,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "about": "An empty receptor, and beneath it the relay firing all the same."
+  },
+  "pten": {
+   "x": 288,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "about": "The same pathway with its off switch missing: only an outline where it belongs."
+  },
+  "erbb2": {
+   "x": 432,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "about": "A cell bristling with far too many receptors, pairing up and signalling on their own."
+  },
+  "ccnd1": {
+   "x": 576,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "about": "The cell cycle as a wheel, its gate standing open, and a cell in the middle dividing."
+  },
+  "myc": {
+   "x": 0,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "about": "An oversized cell: a swollen nucleus, outsized nucleoli, and cytoplasm packed with new machinery."
+  },
+  "tp53": {
+   "x": 144,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "about": "The guardian of the genome, broken in two, over a strand of DNA left unrepaired."
+  },
+  "cdkn2a": {
+   "x": 288,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "about": "A barrier snapped across the middle, and cells crowding through where it stood."
+  },
+  "glycolysis": {
+   "x": 432,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "about": "A cell far from any vessel, burning sugar without oxygen and souring what is around it."
+  },
+  "anoikis": {
+   "x": 576,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "about": "A cell that has let go of the lining and drifts in the open duct, alive."
+  },
+  "cdh1": {
+   "x": 0,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "about": "Two cells unzipping from each other, and the rest already gone off in single file."
+  },
+  "protease": {
+   "x": 144,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "about": "Enzymes cutting a hole through the layer that holds a duct shut."
+  },
+  "invasive": {
+   "x": 288,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "about": "A cell squeezing through the gap and reaching for a vessel on the far side."
+  },
+  "gata3": {
+   "x": 432,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "about": "Young cells that keep dividing, and the grown cell they were meant to turn into."
+  },
+  "generic": {
+   "x": 576,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "about": "One cell with something new about it. Used where a rules file gives no picture."
+  }
+ }
+}
