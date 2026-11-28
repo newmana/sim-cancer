@@ -24,6 +24,7 @@ export interface PackData {
   widgets: SheetData & { frames: Frames };
   cursors: SheetData & { frames: Frames; hotspots: Record<string, number[]> };
   logo: SheetData;
+  portraits: SheetData & { frames: Frames };
   splash: SheetData;
 }
 

@@ -7,7 +7,8 @@ import { STREAM_NAMES } from '../core/rng';
 import type { Rules } from '../core/rules';
 import { newTape, Sim, type Notable, type Tape } from '../core/sim';
 import {
-  BARRIER, DEBRIS, H, MOD_COUNT, N, NONE, OXYGEN_MAX, STATE_NAMES, STRUCT_NAMES, TYPE_LABELS, W,
+  BARRIER, DEBRIS, H, MOD_COUNT, MOD_CROWD, MOD_INVADE, MOD_SPREAD, N, NONE, OXYGEN_MAX, STATE_NAMES, STRUCT_NAMES,
+  TYPE_LABELS, W,
 } from '../core/world';
 import { ART, bevel, cloneRemap, drawText, P, ramp, sprite, spriteSize, Surface, textWidth } from './gfx';
 import { drawEdit, drawMap, LATER_LAYERS, LAYERS, type Layer } from './views';
@@ -41,7 +42,7 @@ interface MenuItem {
 
 type Modal =
   | { kind: 'text'; title: string; lines: string[] }
-  | { kind: 'pick'; tile: number }
+  | { kind: 'pick'; tile: number; sel: number; top: number }
   | null;
 
 const SPEED_RATE = [0, 8, 120, 480, Infinity];
@@ -60,6 +61,36 @@ export const CAUSE_TEXT = [
   '', 'shed', 'turnover', 'no oxygen', 'replaced', 'crowded out', 'outcompeted', 'dissolved',
 ];
 const DICE_ICON = ['dice_layout', 'dice_mutation', 'dice_fate', 'dice_order', 'dice_immune', 'dice_host'];
+
+// The "Mutate here" picker: a portrait on the left, the changes to choose from on the right,
+// a description underneath. It sits above the edit window, so the group being changed stays in view.
+export const PICK = { w: 500, row: 16, rows: 14, portrait: 144, aboutLines: 4, aboutChars: 77 } as const;
+
+/** Where the parts of the picker are for a rules file with `count` changes. */
+export function pickLayout(count: number) {
+  const shown = Math.min(count, PICK.rows);
+  // The list is always the full height: the portrait and what stands under it need the room,
+  // and the panel then ends exactly where the edit window begins.
+  const listH = PICK.rows * PICK.row + 4;
+  const aboutH = 20 + PICK.aboutLines * 10;
+  const h = 18 + listH + 6 + aboutH + 6 + 14 + 6;
+  const x = Math.floor((640 - PICK.w) / 2);
+  const y = 13;
+  const aboutY = y + 18 + listH + 6;
+  const buttonY = aboutY + aboutH + 6;
+  return {
+    x, y, w: PICK.w, h, shown, listH, aboutH, aboutY, buttonY,
+    listX: x + PICK.portrait + 22, listY: y + 18, listW: PICK.w - PICK.portrait - 32,
+    /** Top of the nth row on show. */
+    rowY: (n: number): number => y + 20 + n * PICK.row,
+    cancelX: x + PICK.w - 136, mutateX: x + PICK.w - 70, buttonW: 60,
+  };
+}
+// One entry per modifier in world.ts, in the same order: what moving it means, in a few words.
+export const MOD_LABEL = [
+  'Divides more', 'Packs tighter', 'Fills the duct', 'Bears low O2', 'Sheds less', 'Holds ground',
+  'Breaks layer', 'Lives outside',
+];
 
 export function ageText(tick: number): string {
   const y = Math.floor(tick / 365);
@@ -99,6 +130,9 @@ export class App {
   private cursor = 'cursor_arrow';
   private wasDown = false;
   private title = true; // the opening picture is showing
+  private mapDrag = false; // the button went down on the map, so moving it moves the edit view
+  private lastPick = -1; // the change chosen last time, offered first next time
+  private lastRowClick = { row: -1, at: 0 };
 
   constructor(private rules: Rules, private platform: Platform, private defaultRarity: number, private rarityLabels: string[]) {
     this.newRun(platform.randomSeed());
@@ -327,7 +361,8 @@ export class App {
   private keys(keys: string[]): void {
     for (const k of keys) {
       if (this.modal) {
-        if (k === 'Escape' || k === 'Enter' || k === ' ') this.modal = null;
+        if (this.modal.kind === 'pick') this.pickKey(k);
+        else if (k === 'Escape' || k === 'Enter' || k === ' ') this.modal = null;
         continue;
       }
       if (this.busy) continue;
@@ -426,11 +461,11 @@ export class App {
     this.drawRun();
     this.drawMenuBar();
     this.drawStatus(now);
-    if (now < this.toastUntil && this.toast) this.drawBanner();
+    if (now < this.toastUntil && this.toast && !this.modal) this.drawBanner(); // the status line still carries it
     if (this.menuOpen >= 0) this.drawMenu();
     if (this.modal) this.drawModal();
     if (this.busy) this.drawBusy();
-    if (this.tip && !this.block) this.drawTip();
+    if (this.tip) this.drawTip();
     // pointer
     const hs = ART.hotspots[this.cursor];
     sprite(s, ART.cursors, this.cursor, this.input.mx - hs[0], this.input.my - hs[1]);
@@ -444,7 +479,7 @@ export class App {
     const centre = (y: number, text: string, colour: number): void => {
       drawText(s, Math.floor((640 - textWidth(text)) / 2), y, text, colour);
     };
-    centre(96, 'A tissue-ecosystem sandbox. Nobody wins. Every run is a tape.', P('eos2'));
+    centre(101, 'A tissue-ecosystem sandbox. Nobody wins. Every run is a tape.', P('eos2'));
     if (now % 1100 < 760) centre(451, 'Click or press any key to begin', P('white'));
     centre(466, this.rules.placeholder ? 'First playable · bench rules are a placeholder, not biology' : 'First playable', this.rules.placeholder ? P('alert') : P('grey9'));
     const hs = ART.hotspots.cursor_arrow;
@@ -469,12 +504,17 @@ export class App {
       for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < 40; xx++) s.set(446 + xx, 333 + yy, ramp(this.layer, (xx * 255) / 39, xx, yy));
       drawText(s, 490, 333, 'high', P('black'));
     }
+    // The edit view follows the pointer only while a press that began on the map is held.
+    // A button that went down somewhere else, on a menu or in a dialog that has since closed,
+    // must not move it: the group the player chose has to stay where they chose it.
+    if (!this.input.down) this.mapDrag = false;
     if (this.hot(4, 26, 512, 320)) {
       this.cursor = 'cursor_hand';
       const tx = Math.floor((this.input.mx - 4) / 2);
       const ty = Math.floor((this.input.my - 26) / 2);
       this.describe(ty * W + tx);
-      if (this.input.down) {
+      if (this.input.pressed) this.mapDrag = true;
+      if (this.mapDrag && this.input.down) {
         this.cx = Math.max(0, Math.min(W - EDIT_COLS, tx - EDIT_COLS / 2));
         this.cy = Math.max(0, Math.min(H - EDIT_ROWS, ty - EDIT_ROWS / 2));
       }
@@ -565,9 +605,15 @@ export class App {
       this.describe(i);
       if (this.input.pressed && this.tool === 'hit') {
         const t = w.type[i];
-        if (t !== NONE && t <= BARRIER) this.modal = { kind: 'pick', tile: i };
+        if (t !== NONE && t <= BARRIER) this.openPicker(i);
         else this.say('There is no group of lining cells on that tile.');
       }
+    }
+    if (this.modal?.kind === 'pick') {
+      // the group being changed stays marked while its change is chosen
+      const k = (this.modal.tile % W) - this.cx;
+      const j = Math.floor(this.modal.tile / W) - this.cy;
+      if (k >= 0 && j >= 0 && k < EDIT_COLS && j < EDIT_ROWS) sprite(s, ART.widgets, 'tile_cursor_16', 25 + k * 16, 366 + j * 16);
     }
   }
 
@@ -766,7 +812,7 @@ export class App {
       {
         title: 'Help',
         items: [
-          { label: 'About this build', run: () => (this.modal = { kind: 'text', title: 'Tape of Cancer · first playable', lines: about(this.rules) }) },
+          { label: 'About this build', run: () => (this.modal = { kind: 'text', title: 'SimCancer · first playable', lines: about(this.rules) }) },
           { label: 'Keys', run: () => (this.modal = { kind: 'text', title: 'Keys', lines: KEYS }) },
           { label: 'Title screen', run: () => { this.paused = true; this.title = true; } },
         ],
@@ -823,6 +869,7 @@ export class App {
       if (over && this.input.pressed) {
         this.menuOpen = -1;
         it.run();
+        this.eatClick();
       }
     });
     if (this.input.pressed && !inside && this.input.my > 11) this.menuOpen = -1;
@@ -895,39 +942,182 @@ export class App {
       this.window(x, y, wd, ht, m.title);
       m.lines.forEach((l, k) => drawText(s, x + 12, y + 20 + k * 10, l, P('black')));
       this.block = false;
-      if (this.textButton(x + wd - 52, y + ht - 20, 44, 'OK')) this.modal = null;
+      if (this.textButton(x + wd - 52, y + ht - 20, 44, 'OK')) {
+        this.modal = null;
+        this.eatClick();
+      }
       this.block = true;
       return;
     }
-    // pick a change for "Mutate here"
+    this.drawPicker(m);
+  }
+
+  // ------------------------------------------------------------------ the "Mutate here" picker
+
+  /** A click that has done its work must not also land on whatever is drawn after it this frame. */
+  private eatClick(): void {
+    this.input = { ...this.input, pressed: false };
+  }
+
+  private openPicker(tile: number): void {
     const changes = this.sim.rules.src.changes;
-    const wd = 230;
-    const ht = changes.length * 13 + 60;
-    const x = 205;
-    const y = Math.floor((480 - ht) / 2);
-    this.window(x, y, wd, ht, 'Mutate here');
-    drawText(s, x + 10, y + 19, 'Give this group of cells a change.', P('black'));
-    drawText(s, x + 10, y + 29, 'It opens a new lineage on the tape.', P('dark'));
-    changes.forEach((c, k) => {
-      const ry = y + 42 + k * 13;
-      const over = this.over(x + 6, ry, wd - 12, 13);
-      if (over) s.rect(x + 6, ry, wd - 12, 12, P('title'));
-      drawText(s, x + 12, ry + 2, c.label, over ? P('white') : P('black'));
-      if (over && this.input.pressed) {
-        const i = m.tile;
-        this.modal = null;
-        const before = this.sim.world.lineages.count;
-        this.act({ t: 0, a: 'hit', x: i % W, y: Math.floor(i / W), c: c.id }, `You gave a group a change: ${c.label}.`);
-        if (this.sim.world.lineages.count > before) this.layer = 'clones';
-      }
-    });
+    let sel = this.lastPick;
+    if (sel < 0 || sel >= changes.length) {
+      // start on the first change that does something, which makes a better first picture
+      sel = Math.max(0, changes.findIndex((c) => Object.values(c.mods).some((v) => v !== 0)));
+    }
+    this.modal = { kind: 'pick', tile, sel, top: 0 };
+    this.lastRowClick = { row: -1, at: 0 };
+    this.eatClick();
+  }
+
+  private pickKey(k: string): void {
+    const m = this.modal;
+    if (!m || m.kind !== 'pick') return;
+    const last = this.sim.rules.src.changes.length - 1;
+    if (k === 'Escape') this.modal = null;
+    else if (k === 'Enter') this.applyPick();
+    else if (k === 'ArrowUp') m.sel = Math.max(0, m.sel - 1);
+    else if (k === 'ArrowDown') m.sel = Math.min(last, m.sel + 1);
+    else if (k === 'PageUp') m.sel = Math.max(0, m.sel - PICK.rows);
+    else if (k === 'PageDown') m.sel = Math.min(last, m.sel + PICK.rows);
+    else if (k === 'Home') m.sel = 0;
+    else if (k === 'End') m.sel = last;
+  }
+
+  private applyPick(): void {
+    const m = this.modal;
+    if (!m || m.kind !== 'pick') return;
+    const c = this.sim.rules.src.changes[m.sel];
+    this.modal = null;
+    this.lastPick = m.sel;
+    const before = this.sim.world.lineages.count;
+    this.act({ t: 0, a: 'hit', x: m.tile % W, y: Math.floor(m.tile / W), c: c.id }, `You gave a group a change: ${c.name ?? c.label}.`);
+    if (this.sim.world.lineages.count > before) this.layer = 'clones';
+  }
+
+  /** How strongly a change moves one modifier, as one to three pips against the strongest in the file. */
+  private pips(change: number, mod: number): number {
+    const rules = this.sim.rules;
+    const v = Math.abs(rules.changeMods[change * MOD_COUNT + mod]);
+    if (v === 0) return 0;
+    if (mod === MOD_CROWD || mod === MOD_SPREAD || mod === MOD_INVADE) return 1; // on or off
+    let max = 0;
+    for (let c = 0; c < rules.src.changes.length; c++) max = Math.max(max, Math.abs(rules.changeMods[c * MOD_COUNT + mod]));
+    return v * 3 > max * 2 ? 3 : v * 3 > max ? 2 : 1;
+  }
+
+  private drawPicker(m: Extract<NonNullable<Modal>, { kind: 'pick' }>): void {
+    const s = this.screen;
+    const rules = this.sim.rules;
+    const changes = rules.src.changes;
+    const w = this.sim.world;
+    const lay = pickLayout(changes.length);
+    const { x, y, w: wd, h: ht, shown, listH, aboutH } = lay;
+    // keep the chosen row inside the rows on show
+    m.sel = Math.max(0, Math.min(changes.length - 1, m.sel));
+    m.top = Math.max(0, Math.min(changes.length - shown, Math.min(m.sel, Math.max(m.top, m.sel - shown + 1))));
+    const c = changes[m.sel];
+    const t = w.type[m.tile];
+    this.window(x, y, wd, ht, `Mutate here · ${TYPE_LABELS[t] ?? 'cells'} at ${m.tile % W},${Math.floor(m.tile / W)}`);
     this.block = false;
-    if (this.textButton(x + wd - 60, y + ht - 20, 52, 'Cancel')) this.modal = null;
+
+    // ---- the portrait
+    const px = x + 12, py = y + 20;
+    const side = PICK.portrait;
+    s.rect(px - 2, py - 2, side + 4, side + 4, P('black'));
+    bevel(s, px - 1, py - 1, side + 2, side + 2, true);
+    sprite(s, ART.portraits, c.picture && ART.portraits.frames[c.picture] ? c.picture : 'generic', px, py);
+
+    // ---- what it changes, under the portrait
+    let ey = py + side + 6;
+    drawText(s, px - 2, ey, 'What it changes', P('dark'));
+    ey += 11;
+    let any = false;
+    for (let k = 0; k < MOD_COUNT; k++) {
+      const n = this.pips(m.sel, k);
+      if (n === 0) continue;
+      any = true;
+      drawText(s, px - 2, ey, MOD_LABEL[k], P('black'));
+      const graded = !(k === MOD_CROWD || k === MOD_SPREAD || k === MOD_INVADE);
+      for (let i = 0; i < (graded ? 3 : 1); i++) sprite(s, ART.widgets, i < n ? 'pip_on' : 'pip_off', px + side - 16 + i * 6, ey + 1);
+      if (this.hot(px - 2, ey - 1, side + 4, 10)) {
+        this.tip = graded
+          ? 'Pips compare this change with the others in these rules. The numbers behind them are estimates'
+          : 'This change switches it on';
+      }
+      ey += 10;
+    }
+    if (!any) drawText(s, px - 2, ey, 'Nothing at all', P('black'));
+    const share = (c.weight * 100) / Math.max(1, rules.changeTotal);
+    const fy = y + 18 + listH - 21;
+    drawText(s, px - 2, fy, 'Arising by chance', P('dark'));
+    drawText(s, px - 2, fy + 10, `${share >= 10 ? Math.round(share) : share.toFixed(1)}% of changes`, P('black'));
+
+    // ---- the changes to choose from
+    const lx = lay.listX, ly = lay.listY, lw = lay.listW;
+    s.rect(lx, ly, lw, listH, P('black'));
+    bevel(s, lx + 1, ly + 1, lw - 2, listH - 2, true, P('paper'));
+    for (let r = 0; r < shown; r++) {
+      const k = m.top + r;
+      const ch = changes[k];
+      const ry = lay.rowY(r);
+      const on = k === m.sel;
+      const over = this.hot(lx + 2, ry, lw - 4, PICK.row);
+      if (on) s.rect(lx + 2, ry, lw - 4, PICK.row, P('title'));
+      else if (over) s.rect(lx + 2, ry, lw - 4, PICK.row, P('eos1'));
+      const icon = ch.icon && ART.icons.frames[ch.icon] ? ch.icon : 'event_mutate_here';
+      if (on) s.rect(lx + 3, ry, 18, PICK.row, P('paper'));
+      sprite(s, ART.icons, icon, lx + 4, ry);
+      drawText(s, lx + 26, ry + 4, ch.name ?? clip(ch.label, 44), on ? P('white') : P('black'));
+      if (ch.group) drawText(s, lx + lw - 8 - textWidth(ch.group), ry + 4, ch.group, on ? P('eos2') : P('shadow'));
+      if (over && this.input.pressed) {
+        const now = this.platform.now();
+        const twice = this.lastRowClick.row === k && now - this.lastRowClick.at < 450;
+        this.lastRowClick = { row: k, at: now };
+        m.sel = k;
+        if (twice) {
+          this.applyPick();
+          this.block = true;
+          return;
+        }
+      }
+    }
+    if (changes.length > shown) {
+      // more changes than rows: two small buttons walk the list
+      if (this.textButton(lx + lw - 20, ly + 3, 16, '↑', 'Earlier in the list') && m.top > 0) m.sel = Math.min(m.sel, --m.top + shown - 1);
+      if (this.textButton(lx + lw - 20, ly + listH - 17, 16, '↓', 'Later in the list') && m.top < changes.length - shown) m.sel = Math.max(m.sel, ++m.top);
+    }
+
+    // ---- the description
+    const ax = x + 10, ay = lay.aboutY;
+    s.rect(ax, ay, wd - 20, aboutH, P('black'));
+    bevel(s, ax + 1, ay + 1, wd - 22, aboutH - 2, true, P('paper'));
+    drawText(s, ax + 7, ay + 5, c.name ?? clip(c.label, 60), P('black'), true);
+    const about = c.about ?? `${c.label.charAt(0).toUpperCase()}${c.label.slice(1)}.${rules.src.placeholder ? ' These rules are a placeholder that exercises the engine. They are not biology.' : ''}`;
+    wrap(about, PICK.aboutChars).slice(0, PICK.aboutLines).forEach((l, k) => drawText(s, ax + 7, ay + 17 + k * 10, l, P('black')));
+
+    // ---- the two buttons
+    const by = lay.buttonY;
+    drawText(s, x + 12, by + 3, 'It opens a new lineage on the tape.', P('dark'));
+    if (this.textButton(lay.cancelX, by, lay.buttonW, 'Cancel', 'Leave this group as it is (Esc)')) {
+      this.modal = null;
+      this.eatClick();
+    } else if (this.textButton(lay.mutateX, by, lay.buttonW, 'Mutate', 'Give this group the chosen change (Enter)')) {
+      this.applyPick();
+      this.eatClick();
+    }
     this.block = true;
   }
 }
 
-function wrap(text: string, width: number): string[] {
+/** Shortens text to n characters, ending in an ellipsis when something was cut. */
+function clip(text: string, n: number): string {
+  const ch = [...text];
+  return ch.length > n ? ch.slice(0, n - 1).join('') + '…' : text;
+}
+
+export function wrap(text: string, width: number): string[] {
   const out: string[] = [];
   let line = '';
   for (const word of text.split(/\s+/)) {
@@ -958,9 +1148,9 @@ const about = (rules: Rules): string[] => [
         'nothing about any person.',
       ]),
   '',
-  'Working: map, layers, examine, mutate here, clone tree, extinction',
-  'log, the myoepithelial layer and invasion, rewind, branch, re-roll,',
-  'save, load, share.',
+  'Working: map, layers, examine, mutate here with a portrait of each',
+  'change, clone tree, extinction log, the myoepithelial layer and',
+  'invasion, rewind, branch, re-roll, save, load, share.',
   'Not yet: immune cells, acidity, vessels that grow, treatment.',
 ];
 
@@ -972,6 +1162,7 @@ const KEYS = [
   'R          re-roll the dice that are not held',
   '1 2 3 4    structure, clones, oxygen, pressure',
   'E  M       examine, mutate here',
+  'Up Down    in the mutate picker: browse; Enter mutates, Esc cancels',
   'Arrows     move the edit view',
   'S  L  N    save, load, new run',
 ];

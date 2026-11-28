@@ -127,6 +127,7 @@ export const ART = {
   widgets: sheet(PACK.widgets),
   cursors: sheet(PACK.cursors),
   logo: sheet(PACK.logo),
+  portraits: sheet(PACK.portraits),
   splash: sheet(PACK.splash),
   hotspots: PACK.cursors.hotspots,
   layers: PACK.layers,

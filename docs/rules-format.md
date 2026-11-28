@@ -32,7 +32,7 @@ It will grow as the engine gains mechanisms. `src/rules/bench.ts` is a complete 
 | `replaceBase` | Odds, in parts per million, that a group wins a contest for a neighbouring tile of another lineage at the same packing. `500000` is an even contest, which is drift |
 | `hits.perDivision` | Chance per division that the daughter group opens a new lineage |
 | `hits.rarity` | Multiplier for each position of the rarity dial. It scales hits and nothing else |
-| `changes` | The list a hit draws from: `id`, `label`, `weight`, `mods` |
+| `changes` | The list a hit draws from: `id`, `label`, `weight`, `mods`, and how the change presents itself (below) |
 | `milestones` | Lineage sizes, in tiles, that count as "something happened" |
 
 ## What a change can do
@@ -51,9 +51,27 @@ adds its own, so changes stack down a family line.
 | `dissolve` | parts per million | Chance per tick of breaking down one adjoining barrier cell, or of turning one adjoining basement membrane tile into stroma. The membrane does not come back |
 | `invade` | flag | Above zero, daughters may settle on a cleared barrier bed and on stroma and fat. A lineage that reaches a vessel or a lymphatic has its escape tick recorded |
 
-These eight are all the engine offers today. A rules file that needs a mechanism the engine
+These eight modifiers are all the engine offers today. A rules file that needs a mechanism the engine
 lacks (a signal that gates division, hormones, an immune cell that kills) needs that mechanism
 added to the engine first, with its own modifier and tests.
+
+## How a change presents itself
+
+The "Mutate here" panel shows a portrait of the chosen change, a list to choose from, and a
+description. A change supplies these itself. All five fields are optional, none of them reaches
+the engine, and editing them never changes how a tape replays, so they need no version bump.
+
+| Field | Limit | Used for |
+| --- | --- | --- |
+| `name` | 30 characters | The change's row in the list, and the heading over its description. Without one, `label` is used |
+| `group` | 14 characters | The family the change belongs to, at the right of its row: `growth signal`, `brake lost` |
+| `about` | 300 characters | The description: what is established about the gene, then what this file makes of it |
+| `picture` | | A portrait from `art/assets/portraits`. Without one, or with a name the pack lacks, `generic` is drawn |
+| `icon` | | A 16-pixel icon from `art/assets/icons`, at the left of the row |
+
+`label` is still what the event log and the clone tree show, where one line has to say it all.
+The pips under the portrait are worked out from `mods`: one to three for a rate, against the
+largest value any change in the file gives that modifier, and a single pip for a flag.
 
 ## One tick, as built
 

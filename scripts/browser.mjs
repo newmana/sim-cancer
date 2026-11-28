@@ -31,12 +31,49 @@ console.log(`fastest speed: ${Math.round((t1 - t0) / 5)} ticks a second while dr
 await page.keyboard.press('Space');
 await page.keyboard.press('2');
 await page.screenshot({ path: 'shots/browser-2-clones.png' });
+// the mutate panel, with a real mouse: choose a group, choose a change, press Mutate, and
+// check that the edit view is still on the group that was chosen
+const at = (x, y) => [10 + x * 2, 10 + y * 2];
+await page.keyboard.press('m');
+const spot = await page.evaluate(() => {
+  const a = window.toc, w = a.sim.world;
+  for (let j = 0; j < 6; j++) for (let k = 0; k < 12; k++) {
+    const t = w.type[(a.cy + j) * 256 + a.cx + k];
+    if (t >= 1 && t <= 3) return [25 + k * 16 + 8, 366 + j * 16 + 8, (a.cy + j) * 256 + a.cx + k];
+  }
+  return null;
+});
+if (!spot) problems.push('no lining in the edit view to mutate');
+else {
+  const lay = await page.evaluate(() => { const l = window.tocPickLayout(); return { listX: l.listX, row: l.rowY(3), mutateX: l.mutateX, buttonY: l.buttonY }; });
+  const state = () => page.evaluate(() => [window.toc.cx, window.toc.cy, window.toc.sim.world.lineages.count]);
+  const before = await state();
+  const hold = async (x, y, ms) => {
+    await page.mouse.move(...at(x, y));
+    await page.mouse.down();
+    await new Promise((r) => setTimeout(r, ms));
+    await page.mouse.up();
+    await new Promise((r) => setTimeout(r, 120));
+  };
+  await hold(spot[0], spot[1], 60);
+  await page.mouse.move(...at(lay.listX + 60, lay.row + 8));
+  await new Promise((r) => setTimeout(r, 150));
+  await page.screenshot({ path: 'shots/browser-3-mutate-panel.png' });
+  await hold(lay.listX + 60, lay.row + 8, 200);
+  await hold(lay.mutateX + 6, lay.buttonY + 7, 250);
+  const after = await state();
+  const owner = await page.evaluate((i) => window.toc.sim.world.lin[i], spot[2]);
+  const kept = after[0] === before[0] && after[1] === before[1];
+  console.log('mutate panel:', after[2] === before[2] + 1 && owner === before[2] ? 'the chosen group got the change' : 'NO LINEAGE OPENED', '·', kept ? 'the edit view stayed put' : 'THE EDIT VIEW MOVED');
+  if (!kept || after[2] !== before[2] + 1 || owner !== before[2]) problems.push('the mutate panel did not behave: ' + JSON.stringify({ before, after, owner }));
+  await page.screenshot({ path: 'shots/browser-4-after-mutate.png' });
+}
 // the share dialog
 await page.mouse.click(Math.round(605 * 2), Math.round(452 * 2) + 10);
 await new Promise((r) => setTimeout(r, 300));
 const code = await page.evaluate(() => document.getElementById('code-text').value);
 console.log('share dialog open:', await page.evaluate(() => document.getElementById('code-dialog').open), 'code length', code.length);
-await page.screenshot({ path: 'shots/browser-3-share.png' });
+await page.screenshot({ path: 'shots/browser-5-share.png' });
 // open the same code in a fresh page and check it replays to the same state
 const want = await page.evaluate(() => [window.toc.sim.end, window.toc.sim.world.hash()]);
 const page2 = await browser.newPage();

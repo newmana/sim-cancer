@@ -1,4 +1,6 @@
-# Tape of Cancer
+# SimCancer
+
+*Formerly Tape of Cancer. The repository keeps that name.*
 
 A tissue-ecosystem sandbox in the spirit of the 1990 planet simulators. You watch, and can
 nudge, a slice of tissue in which lineages of cells arise, compete, stall and mostly disappear.
@@ -40,18 +42,26 @@ picture; click or press a key to reach the desktop.
 Click the map to move the edit view, a row of the clone tree to find that lineage, and the
 tape's timeline to rewind. Acting after a rewind starts a new branch.
 
+**Mutate here** (M, then click a group of lining cells in the edit window) opens a panel with a
+portrait of the chosen change on the left, the changes to choose from on the right, and a
+description underneath: what the gene does, and what these rules make of it. Under the portrait
+are the abilities the change moves, with pips that compare it with the other changes in the
+rules file, and how often it arises by chance. Click a row or use the arrow keys to browse;
+the Mutate button, Enter or a double click applies it, and Cancel or Esc backs out. The group
+you clicked stays marked in the edit window while you choose.
+
 ## What is here
 
 | Part | Where | Notes |
 | --- | --- | --- |
 | Simulation core | `src/core` | Deterministic, no graphics, clock or storage. Integer maths; six seeded dice streams |
-| Rules-file format | `src/core/rules.ts`, [docs/rules-format.md](docs/rules-format.md) | Everything specific to a tissue is data |
+| Rules-file format | `src/core/rules.ts`, [docs/rules-format.md](docs/rules-format.md) | Everything specific to a tissue is data, including each change's name, portrait and description |
 | Bench rules | `src/rules/bench.ts` | The placeholder rule set |
 | Breast rules | `src/rules/breast.ts` | The first tissue rules file |
 | Tape | `src/core/sim.ts`, `src/core/codec.ts` | Action log, snapshots, rewind, branch, text code |
 | Interface | `src/app` | A 640 x 480 indexed-colour screen drawn in code; runs headless too |
-| Graphics pack | `art` | Palette, font, tiles, sprites, icons, the title picture; drawn by scripts. See [art/README.md](art/README.md) |
-| Tests | `tests` | Replays are exact; the layout is sound; bookkeeping holds |
+| Graphics pack | `art` | Palette, font, tiles, sprites, icons, the title picture, a portrait for each change; drawn by scripts. See [art/README.md](art/README.md) |
+| Tests | `tests` | Replays are exact; the layout is sound; bookkeeping holds; the interface is played headless |
 
 ## The tape
 
@@ -60,7 +70,8 @@ tape's timeline to rewind. Acting after a rewind starts a new branch.
 - Actions are stamped with the tick they happened on. Three exist so far: set the rarity
   dial, give a group a change, and re-roll chosen dice streams.
 - A tape code is that JSON as base64url with a `TOC1.` prefix: a few hundred characters.
-  `index.html#t=<code>` opens it directly when you host the page yourself.
+  `index.html#t=<code>` opens it directly when you host the page yourself. The prefix is from
+  the project's first name and is kept, so codes shared before the rename still open.
 - Snapshots are a cache for rewinding and are never saved.
 
 Rules that keep replays exact: all randomness comes from the seeded streams; updates run in
@@ -71,7 +82,7 @@ way that changes replays, bump the rules version and update the reference hash o
 ## Checks
 
 ```
-npm test                    # 15 tests, about ten seconds
+npm test                    # 35 tests, about half a minute
 npm run shot                # plays the real interface headless and writes PNG frames to shots/
 npm run build && npm run browser   # plays the built page in headless Chrome
 npm run bench               # speed of the core

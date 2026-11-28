@@ -9,7 +9,7 @@ OUT = os.path.join(ROOT, 'assets')
 def run():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
-    for script in ('build_base.py', 'build_tiles.py', 'ui.py', 'build_icons.py', 'build_scenes.py', 'build_splash.py', 'build_overview.py'):
+    for script in ('build_base.py', 'build_tiles.py', 'ui.py', 'build_icons.py', 'build_scenes.py', 'build_splash.py', 'build_portraits.py', 'build_overview.py'):
         subprocess.run([sys.executable, os.path.join(HERE, script)], check=True, cwd=HERE)
 
 def verify_and_manifest():
@@ -53,7 +53,7 @@ def verify_and_manifest():
     groups = {}
     for e in files:
         groups.setdefault(e['path'].split('/')[0], []).append(e)
-    manifest = {'name': 'Tape of Cancer graphics', 'version': '0.1', 'screen': [640, 480], 'tile_sizes': [2, 8, 16],
+    manifest = {'name': 'SimCancer graphics', 'version': '0.2', 'screen': [640, 480], 'tile_sizes': [2, 8, 16],
                 'palette': 'palette/palette_default.png', 'transparent_index': 0,
                 'counts': {g: len(v) for g, v in sorted(groups.items())}, 'files': files}
     with open(os.path.join(OUT, 'manifest.json'), 'w') as f:

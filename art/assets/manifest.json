@@ -1,6 +1,6 @@
 {
- "name": "Tape of Cancer graphics",
- "version": "0.1",
+ "name": "SimCancer graphics",
+ "version": "0.2",
  "screen": [
   640,
   480
@@ -18,13 +18,29 @@
   "icons": 4,
   "layers": 12,
   "palette": 8,
-  "preview": 25,
+  "portraits": 2,
+  "preview": 26,
   "samples": 24,
   "tiles": 9,
   "title": 6,
   "ui": 4
  },
  "files": [
+  {
+   "path": "portraits/portraits.json",
+   "bytes": 2525,
+   "frames": 15
+  },
+  {
+   "path": "portraits/portraits.png",
+   "bytes": 49058,
+   "size": [
+    720,
+    432
+   ],
+   "indexed": true,
+   "transparent_index_0": false
+  },
   {
    "path": "ui/cursors.json",
    "bytes": 1217,
@@ -57,7 +73,7 @@
   },
   {
    "path": "palette/palette_colourblind.gpl",
-   "bytes": 5098
+   "bytes": 5093
   },
   {
    "path": "palette/palette_colourblind.hex",
@@ -79,7 +95,7 @@
   },
   {
    "path": "palette/palette_default.gpl",
-   "bytes": 5094
+   "bytes": 5089
   },
   {
    "path": "palette/palette_default.hex",
@@ -131,17 +147,17 @@
   },
   {
    "path": "title/logo.png",
-   "bytes": 2178,
+   "bytes": 2079,
    "size": [
-    348,
-    72
+    282,
+    80
    ],
    "indexed": true,
    "transparent_index_0": true
   },
   {
    "path": "title/splash.png",
-   "bytes": 45696,
+   "bytes": 45892,
    "size": [
     640,
     480
@@ -151,7 +167,7 @@
   },
   {
    "path": "title/title_screen.png",
-   "bytes": 12825,
+   "bytes": 12808,
    "size": [
     640,
     480
@@ -575,16 +591,16 @@
   },
   {
    "path": "preview/contact_sheet.png",
-   "bytes": 66522,
+   "bytes": 100567,
    "size": [
     1280,
-    1270
+    1592
    ],
    "role": "preview only, not a game asset"
   },
   {
    "path": "preview/font.png",
-   "bytes": 5191,
+   "bytes": 5273,
    "size": [
     740,
     214
@@ -638,7 +654,7 @@
   },
   {
    "path": "preview/mock_screen.png",
-   "bytes": 56531,
+   "bytes": 56497,
    "size": [
     640,
     480
@@ -647,7 +663,7 @@
   },
   {
    "path": "preview/mock_screen_2x.png",
-   "bytes": 78060,
+   "bytes": 78024,
    "size": [
     1280,
     960
@@ -656,7 +672,7 @@
   },
   {
    "path": "preview/mock_screen_colourblind.png",
-   "bytes": 56487,
+   "bytes": 56454,
    "size": [
     640,
     480
@@ -682,8 +698,17 @@
    "role": "preview only, not a game asset"
   },
   {
+   "path": "preview/portraits.png",
+   "bytes": 136768,
+   "size": [
+    768,
+    510
+   ],
+   "role": "preview only, not a game asset"
+  },
+  {
    "path": "preview/splash.png",
-   "bytes": 104121,
+   "bytes": 104715,
    "size": [
     640,
     480
@@ -710,7 +735,7 @@
   },
   {
    "path": "preview/title_screen.png",
-   "bytes": 29643,
+   "bytes": 29636,
    "size": [
     640,
     480

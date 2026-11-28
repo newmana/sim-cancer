@@ -97,6 +97,7 @@ def main():
     structure, _ = frames('tiles/structure_16.json')
     widgets, wd = frames('ui/widgets.json')
     cursors, cu = frames('ui/cursors.json')
+    portraits, _ = frames('portraits/portraits.json')
     pack = {
         'palette': base64.b64encode(bytes(pal.flat(pal.COLS))).decode(),
         'paletteCB': base64.b64encode(bytes(pal.flat(pal.COLS_CB))).decode(),
@@ -112,6 +113,7 @@ def main():
         'cursors': {**sheet('ui/cursors.png'), 'frames': cursors,
                     'hotspots': {k: v['hotspot'] for k, v in cu['frames'].items()}},
         'logo': sheet('title/logo.png'),
+        'portraits': {**sheet('portraits/portraits.png'), 'frames': portraits},
         'splash': sheet('title/splash.png'),
     }
     os.makedirs(os.path.dirname(DEST), exist_ok=True)

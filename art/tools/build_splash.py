@@ -470,12 +470,11 @@ img = np.frombuffer(bytes(c.d), np.uint8).reshape(H, W).copy()
 # ---------------------------------------------------------------- the lettering
 
 SS = 4
-CAP, STROKE = 52, 10.5
-WIDTH = {'T': .74, 'A': .90, 'P': .72, 'E': .64, 'O': .86, 'F': .62, 'C': .78, 'N': .82, 'R': .78}
+WIDTH = {'S': .74, 'I': .22, 'M': 1.0, 'C': .78, 'A': .90, 'N': .82, 'E': .64, 'R': .78}
 
 
-def glyph(ch):
-    cap, t = CAP, STROKE
+def glyph(ch, cap, t):
+    """One capital, cap pixels tall with strokes t wide, as a mask."""
     th = t * 0.92
     w = int(round(cap * WIDTH[ch]))
     im = Image.new('L', (w * SS, cap * SS), 0)
@@ -490,27 +489,38 @@ def glyph(ch):
     def PG(pts, f=255):
         d.polygon([(x * SS, y * SS) for x, y in pts], fill=f)
 
-    if ch == 'T':
-        R(0, 0, w, th); R((w - t) / 2, 0, (w + t) / 2, cap)
+    if ch == 'I':
+        R(0, 0, w, cap)
     elif ch == 'E':
         R(0, 0, t, cap); R(0, 0, w, th); R(0, (cap - th) / 2, w * 0.88, (cap + th) / 2); R(0, cap - th, w, cap)
-    elif ch == 'F':
-        R(0, 0, t, cap); R(0, 0, w, th); R(0, (cap - th) / 2 - 1, w * 0.86, (cap + th) / 2 - 1)
-    elif ch == 'O':
-        RR(0, 0, w, cap, w * 0.46); RR(t, th, w - t, cap - th, w * 0.46 - t, 0)
     elif ch == 'C':
         RR(0, 0, w + 4, cap, w * 0.46); RR(t, th, w + 4 - t, cap - th, w * 0.46 - t, 0)
         R(w * 0.58, cap * 0.33, w + 5, cap * 0.67, 0)
-    elif ch in 'PR':
+    elif ch == 'S':
+        # two bowls sharing the middle bar: the upper one open to the right, the lower one to the left
+        m, r = cap / 2, cap * 0.27
+        lower = Image.new('L', im.size, 0)
+        upper, d = im, ImageDraw.Draw(im)
+        RR(0, 0, w, m + th / 2, r); RR(t, th, w - t, m - th / 2, r - t, 0)
+        R(w - t - 0.5, cap * 0.31, w + 1, m + th / 2 + 1, 0)
+        d = ImageDraw.Draw(lower)
+        RR(0, m - th / 2, w, cap, r); RR(t, m + th / 2, w - t, cap - th, r - t, 0)
+        R(-1, m - th / 2 - 1, t + 0.5, cap * 0.69, 0)
+        im = Image.fromarray(np.maximum(np.asarray(upper), np.asarray(lower)))
+    elif ch == 'M':
+        v, k = cap * 0.74, t * 0.56
+        R(0, 0, t, cap); R(w - t, 0, w, cap)
+        PG([(0, 0), (t * 1.12, 0), (w / 2 + k, v), (w / 2 - k, v)])
+        PG([(w, 0), (w - t * 1.12, 0), (w / 2 - k, v), (w / 2 + k, v)])
+    elif ch == 'R':
         yb = cap * 0.57
         RR(-14, 0, w, yb, yb * 0.5); RR(t - 14, th, w - t, yb - th, yb * 0.5 - th, 0)
-        if ch == 'R':
-            PG([(t + 3, yb - th), (t + 3 + t * 1.25, yb - th), (w, cap), (w - t * 1.25, cap)])
+        PG([(t + 3, yb - th), (t + 3 + t * 1.25, yb - th), (w, cap), (w - t * 1.25, cap)])
         R(0, 0, t, cap)
     elif ch == 'N':
         R(0, 0, t, cap); R(w - t, 0, w, cap); PG([(0, 0), (t * 1.2, 0), (w, cap), (w - t * 1.2, cap)])
     elif ch == 'A':
-        ax, tt = 6.5, t * 1.10
+        ax, tt = cap * 0.125, t * 1.10
         y0, y1 = cap * 0.60, cap * 0.60 + th * 0.9
 
         def xl(y):
@@ -538,39 +548,39 @@ def grow(m, r):
     return o
 
 
-TEXT = 'TAPE OF CANCER'
-LETTER_GAP, WORD_GAP, TOP = 5, 20, 28
-glyphs = {ch: glyph(ch) for ch in set(TEXT) - {' '}}
-total = sum(WORD_GAP - LETTER_GAP if ch == ' ' else glyphs[ch].shape[1] + LETTER_GAP for ch in TEXT) - LETTER_GAP
+# The name is one word in two sizes: the S and the C stand at full height, the rest as small
+# capitals on the same baseline, so it reads as SimCancer.
+TEXT = 'SIMCANCER'
+TALL = {0, 3}
+BIG, SMALL = (74, 14.0), (57, 12.0)
+LETTER_GAP, TOP = 6, 12
+glyphs = [glyph(ch, *(BIG if i in TALL else SMALL)) for i, ch in enumerate(TEXT)]
+total = sum(g.shape[1] for g in glyphs) + LETTER_GAP * (len(TEXT) - 1)
 M = np.zeros((H, W), bool)
 x = (W - total) // 2
-o_centres = []
-for ch in TEXT:
-    if ch == ' ':
-        x += WORD_GAP - LETTER_GAP
-        continue
-    g = glyphs[ch]
-    M[TOP:TOP + CAP, x:x + g.shape[1]] |= g
-    if ch == 'O':
-        o_centres.append((x + g.shape[1] / 2 - 0.5, TOP + CAP / 2 - 0.5))
+BASE = TOP + BIG[0]
+cell_at = None
+for i, g in enumerate(glyphs):
+    M[BASE - g.shape[0]:BASE, x:x + g.shape[1]] |= g
+    if i == 3:
+        cell_at = (x + g.shape[1] * 0.50, BASE - g.shape[0] / 2 - 0.5)
     x += g.shape[1] + LETTER_GAP
 
 img[grow(shift(M, 4, 4), 1)] = P('black')
 img[grow(M, 2)] = P('black')
 LETTER = run('oxygen4', 'oxygen5', 'oxygen6', 'oxygen7', 'oxygen8', 'oxygen9', 'oxygen10', 'oxygen11')
-put(M, LETTER, 1.0 - 0.86 * (Y - TOP) / CAP)
+put(M, LETTER, 1.0 - 0.86 * (Y - TOP) / BIG[0])
 img[M & ~shift(M, 0, 1)] = P('white')                       # lit from above
 low = M & ~shift(M, 0, -1)
 img[low] = P('oxygen3')
 img[M & ~shift(M, -1, 0) & ~low] = P('oxygen4')
-# the O is a cell: give it a nucleus
-for (ox, oy) in o_centres:
-    def paint(ys_, xs_, dx, dy):
-        rho = (dx / 6.0) ** 2 + (dy / 8.5) ** 2
-        v_ = np.where(rho > 0.72, 0.30, 0.52 + 0.26 * (1 - rho) + 0.16 * np.clip((-dx - dy) / 14, -1, 1))
-        m = rho < 1
-        put_px(ys_[m], xs_[m], NUC, v_[m])
-    stamp(ox, oy, 10, paint)
+# the C of Cancer is a cell: give it a nucleus
+def paint(ys_, xs_, dx, dy):
+    rho = (dx / 7.5) ** 2 + (dy / 10.5) ** 2
+    v_ = np.where(rho > 0.74, 0.30, 0.52 + 0.26 * (1 - rho) + 0.16 * np.clip((-dx - dy) / 17, -1, 1))
+    m = rho < 1
+    put_px(ys_[m], xs_[m], NUC, v_[m])
+stamp(cell_at[0], cell_at[1], 12, paint)
 c.d[:] = img.tobytes()
 
 assert 0 not in set(c.d), 'the splash must be opaque'

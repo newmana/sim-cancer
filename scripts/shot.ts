@@ -1,7 +1,7 @@
 // Headless play: drives the real interface code without a browser and writes PNG frames.
 //   npm run shot -- [years] [seed]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { App, type Input, type Platform } from '../src/app/app';
+import { App, pickLayout, type Input, type Platform } from '../src/app/app';
 import { ART } from '../src/app/gfx';
 import { BREAST_RULES, DEFAULT_RARITY, RARITY_LABELS } from '../src/rules/breast';
 import { encodePng } from './png';
@@ -77,13 +77,26 @@ if (!target) throw new Error('no lining in the edit view');
 frame({ mx: target[0], my: target[1], pressed: true, down: true });
 frame({ down: false, mx: 300, my: 250 });
 snap('07-mutate-picker');
+// walk the list so every portrait is drawn in place once
+const lay = pickLayout(BREAST_RULES.changes.length);
+frame({ keys: ['Home'] });
+for (let k = 0; k < BREAST_RULES.changes.length; k++) {
+  frame();
+  snap(`07-picker-${String(k).padStart(2, '0')}-${BREAST_RULES.changes[k].picture ?? 'generic'}`);
+  frame({ keys: ['ArrowDown'] });
+}
 const before = L.count;
-frame({ mx: 300, my: 0 }); // find the row for the fourth change and click it
-const pickY = Math.floor((480 - (BREAST_RULES.changes.length * 13 + 60)) / 2) + 42 + 3 * 13 + 5;
-frame({ mx: 300, my: pickY, pressed: true, down: true });
+const view = [app.cx, app.cy];
+// choose the fourth change, then press Mutate and keep the button down for a few frames, as a hand does
+frame({ mx: lay.listX + 60, my: lay.rowY(3) + 8, pressed: true, down: true });
+frame({ down: false });
+frame({ mx: lay.mutateX + 6, my: lay.buttonY + 7, pressed: true, down: true });
+frame();
+frame();
 frame({ down: false, mx: 320, my: 100 });
 snap('08-after-mutate');
 if (L.count !== before + 1) throw new Error('the mutate tool did not open a lineage');
+if (app.cx !== view[0] || app.cy !== view[1]) throw new Error('choosing a change moved the edit view');
 // save, play on, rewind a year, then load the save and check it replays to the saved state
 frame({ keys: ['s'] });
 const savedTick = app.sim.end;

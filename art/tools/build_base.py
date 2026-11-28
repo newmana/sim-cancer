@@ -12,7 +12,7 @@ def palette_files():
             c.d[i] = i
         c.save(f'palette/palette_{tag}.png', cols=cols, transparent=False)
         with open(os.path.join(OUT, f'palette/palette_{tag}.gpl'), 'w') as f:
-            f.write(f'GIMP Palette\nName: Tape of Cancer ({tag})\nColumns: 16\n#\n')
+            f.write(f'GIMP Palette\nName: SimCancer ({tag})\nColumns: 16\n#\n')
             for n, col in zip(names, cols):
                 f.write(f'{col[0]:3d} {col[1]:3d} {col[2]:3d}\t{n}\n')
         with open(os.path.join(OUT, f'palette/palette_{tag}.hex'), 'w') as f:
@@ -56,7 +56,7 @@ def font_sheet():
     return c
 
 def font_preview():
-    lines = ['TAPE OF CANCER  0123456789',
+    lines = ['SimCancer  SIMCANCER  0123456789',
              'The quick brown fox jumps over the lazy dog.',
              'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz',
              '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~',
