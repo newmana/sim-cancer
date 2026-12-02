@@ -1,6 +1,6 @@
 # SimCancer
 
-*Formerly Tape of Cancer. The repository keeps that name.*
+[Play now!](https://newmana.github.io/sim-cancer/)
 
 A tissue-ecosystem sandbox in the spirit of the 1990 planet simulators. You watch, and can
 nudge, a slice of tissue in which lineages of cells arise, compete, stall and mostly disappear.
