@@ -217,7 +217,7 @@ def title_screen(cards, icons):
             c.blit(dp, x, y)
     lg = logo()
     c.blit(lg, (640 - lg.w) // 2, 26)
-    sub = 'A tissue-ecosystem sandbox. Nobody wins. Every run is a tape.'
+    sub = 'A tissue-ecosystem sandbox. Nobody wins. Every run is a risk.'
     c.text((640 - text_w(sub)) // 2, 26 + lg.h + 8, sub, P('eos2'))
     y = 168
     c.text(70, y - 12, 'Choose a tissue', P('white'), bold=True)

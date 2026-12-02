@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A tissue-ecosystem sandbox. Every run is a tape.",
+  "description": "A tissue-ecosystem sandbox. Every run is a risk.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

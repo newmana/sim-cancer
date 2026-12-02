@@ -479,7 +479,7 @@ export class App {
     const centre = (y: number, text: string, colour: number): void => {
       drawText(s, Math.floor((640 - textWidth(text)) / 2), y, text, colour);
     };
-    centre(101, 'A tissue-ecosystem sandbox. Nobody wins. Every run is a tape.', P('eos2'));
+    centre(101, 'A tissue-ecosystem sandbox. Nobody wins. Every run is a risk.', P('eos2'));
     if (now % 1100 < 760) centre(451, 'Click or press any key to begin', P('white'));
     centre(466, this.rules.placeholder ? 'First playable · bench rules are a placeholder, not biology' : 'First playable', this.rules.placeholder ? P('alert') : P('grey9'));
     const hs = ART.hotspots.cursor_arrow;
@@ -1133,7 +1133,7 @@ export function wrap(text: string, width: number): string[] {
 const about = (rules: Rules): string[] => [
   'A slice of breast tissue: a duct branching into a lobule,',
   'in stroma and fat. Lineages of cells arise, compete and',
-  'mostly disappear. Every run is a tape that replays exactly.',
+  'mostly disappear. Every run is a risk that replays exactly.',
   '',
   ...(rules.placeholder
     ? [

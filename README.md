@@ -4,8 +4,8 @@
 
 A tissue-ecosystem sandbox in the spirit of the 1990 planet simulators. You watch, and can
 nudge, a slice of tissue in which lineages of cells arise, compete, stall and mostly disappear.
-Every run is a tape: its seeds, its settings and a log of what you did. A tape replays exactly,
-on any machine, and can be saved, rewound, branched and shared.
+Every run is a risk: its seeds, its settings and a log of what you did. A replay is exact,
+on any machine, and can be saved, restarted, branched and shared.
 
 **Status: first playable.** One tissue layout (a breast duct branching into a lobule), playing
 the breast rules.
