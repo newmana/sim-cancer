@@ -30,6 +30,8 @@ export interface Input {
   down: boolean;
   pressed: boolean;
   keys: string[];
+  /** The pointer is a finger. Once it lifts it points at nothing, so no tip and no pointer are drawn. */
+  touch?: boolean;
 }
 
 interface MenuItem {
@@ -154,7 +156,8 @@ export class App {
   private begin(): void {
     if (!this.title) return;
     this.title = false;
-    this.say(this.rules.placeholder ? 'Bench rules are a placeholder, not biology. Press Space to start.' : 'Press Space to start.', 12000);
+    const start = this.input.touch ? 'Press play to start.' : 'Press Space to start.'; // a phone has no Space
+    this.say(this.rules.placeholder ? `Bench rules are a placeholder, not biology. ${start}` : start, 12000);
   }
 
   // ------------------------------------------------------------------ runs and tapes
@@ -499,10 +502,13 @@ export class App {
     if (this.menuOpen >= 0) this.drawMenu();
     if (this.modal) this.drawModal();
     if (this.busy) this.drawBusy();
-    if (this.tip) this.drawTip();
-    // pointer
-    const hs = ART.hotspots[this.cursor];
-    sprite(s, ART.cursors, this.cursor, this.input.mx - hs[0], this.input.my - hs[1]);
+    // A finger that has lifted is nowhere: a tip left behind would sit on top of the button just pressed.
+    const pointing = !this.input.touch || this.input.down;
+    if (this.tip && pointing) this.drawTip();
+    if (pointing) {
+      const hs = ART.hotspots[this.cursor];
+      sprite(s, ART.cursors, this.cursor, this.input.mx - hs[0], this.input.my - hs[1]);
+    }
     void w;
   }
 

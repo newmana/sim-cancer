@@ -1,7 +1,7 @@
 // The interface, driven headless: the same App the browser shows, fed input frame by frame.
 import { describe, expect, it } from 'vitest';
 import { App, MOD_LABEL, PICK, pickLayout, RUN, wrap, type Input, type Platform } from '../src/app/app';
-import { ART } from '../src/app/gfx';
+import { ART, P } from '../src/app/gfx';
 import { CHANGE_TEXT_LIMITS, validateRules, type Rules } from '../src/core/rules';
 import { BARRIER, MOD_COUNT, NONE, W } from '../src/core/world';
 import { BENCH_RULES } from '../src/rules/bench';
@@ -322,5 +322,35 @@ describe('the Run window', () => {
     }
     expect(RUN.trackW % 8).toBe(0); // the track is laid in 8-pixel pieces
     expect(RUN.trackX + RUN.trackW).toBeLessThanOrEqual(RUN.x + RUN.w - 3);
+  });
+
+  it('says how to start in words that fit a mouse or a finger', () => {
+    const said = (touch: boolean): string => {
+      const g = play();
+      const inside = g.app as unknown as { title: boolean; toast: string };
+      inside.title = true; // back to the opening picture
+      g.frame({ mx: 320, my: 240, pressed: true, down: true, touch });
+      return inside.toast;
+    };
+    expect(said(false)).toBe('Press Space to start.');
+    expect(said(true)).toBe('Press play to start.');
+  });
+
+  it('shows a tip under a mouse, and under a finger only while it is down', () => {
+    const g = play();
+    const [mx, my] = big(RUN.backX);
+    // the top edge of the tip for "Back one year (B)", past its right end where nothing else is yellow
+    const tipAt = (my + 15) * 640 + mx + 10 + 17 * 6 + 8 - 3;
+    const tipShown = (): boolean => g.app.screen.data[tipAt] === P('select');
+    g.frame({ mx, my });
+    expect(tipShown()).toBe(true);
+    g.frame({ mx, my, touch: true });
+    expect(tipShown()).toBe(false);
+    g.frame({ mx, my, touch: true, down: true, pressed: true });
+    for (let k = 0; k < 5000 && hidden(g.app).busy; k++) g.frame(); // the press went back a year from year 0: nothing to wait for
+    g.frame();
+    expect(tipShown()).toBe(true);
+    g.frame({ down: false });
+    expect(tipShown()).toBe(false);
   });
 });
