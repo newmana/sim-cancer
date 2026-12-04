@@ -10,7 +10,7 @@ import {
   BARRIER, DEBRIS, H, MOD_COUNT, MOD_CROWD, MOD_INVADE, MOD_SPREAD, N, NONE, OXYGEN_MAX, STATE_NAMES, STRUCT_NAMES,
   TYPE_LABELS, W,
 } from '../core/world';
-import { ART, bevel, cloneRemap, drawText, P, ramp, sprite, spriteSize, Surface, textWidth } from './gfx';
+import { ART, bevel, cloneRemap, drawText, P, ramp, sprite, spriteDouble, spriteSize, Surface, textWidth } from './gfx';
 import { drawEdit, drawMap, LATER_LAYERS, LAYERS, type Layer } from './views';
 
 export interface Platform {
@@ -46,8 +46,6 @@ type Modal =
   | null;
 
 const SPEED_RATE = [0, 8, 120, 480, Infinity];
-const SPEED_ICON = ['time_pause', 'time_slow', 'time_play', 'time_fast', 'time_fastest'];
-const SPEED_TIP = ['Pause', 'Slow: 8 days a second', 'Play: 4 months a second', 'Fast: 16 months a second', 'As fast as it will go'];
 const MAX_TICK = 90 * 365;
 const EDIT_COLS = 12;
 const EDIT_ROWS = 6;
@@ -60,7 +58,21 @@ export const CAUSE_ICON = [
 export const CAUSE_TEXT = [
   '', 'shed', 'turnover', 'no oxygen', 'replaced', 'crowded out', 'outcompeted', 'dissolved',
 ];
-const DICE_ICON = ['dice_layout', 'dice_mutation', 'dice_fate', 'dice_order', 'dice_immune', 'dice_host'];
+
+// The Run window, bottom right: the timeline across the top, four buttons big enough for a
+// finger, and the run's own controls. One list of positions for the drawing code, the tests
+// and the scripts that click through it.
+export const RUN = {
+  x: 371, y: 351, w: 268, h: 116,
+  trackX: 376, trackY: 383, trackW: 256,
+  buttonY: 394, buttonW: 44, buttonH: 34,
+  backX: 376, playX: 422, untilX: 468, fastX: 514,
+  statsY: 431,
+  actionY: 442, actionH: 22, actionW: 90,
+  newX: 376, shareX: 468,
+  dialX: 562, dialY: 395, signW: 35,
+  fewerX: 562, moreX: 599, right: 634,
+} as const;
 
 // The "Mutate here" picker: a portrait on the left, the changes to choose from on the right,
 // a description underneath. It sits above the edit window, so the group being changed stays in view.
@@ -392,6 +404,13 @@ export class App {
     this.toastUntil = 0;
   }
 
+  private play(speed: number): void {
+    this.speed = speed;
+    this.paused = false;
+    this.untilEvent = false;
+    this.toastUntil = 0;
+  }
+
   private runUntil(): void {
     this.untilEvent = true;
     this.paused = false;
@@ -433,13 +452,29 @@ export class App {
     return hot && this.input.pressed;
   }
 
-  private textButton(x: number, y: number, w: number, label: string, tip = ''): boolean {
+  private textButton(x: number, y: number, w: number, label: string, tip = '', h = 14): boolean {
     const s = this.screen;
-    const hot = this.hot(x, y, w, 14);
-    s.rect(x, y, w, 14, P('black'));
-    bevel(s, x + 1, y + 1, w - 2, 12, hot && this.input.down);
-    drawText(s, x + Math.floor((w - textWidth(label)) / 2), y + 3, label, P('black'));
+    const hot = this.hot(x, y, w, h);
+    s.rect(x, y, w, h, P('black'));
+    bevel(s, x + 1, y + 1, w - 2, h - 2, hot && this.input.down);
+    drawText(s, x + Math.floor((w - textWidth(label)) / 2), y + Math.floor((h - 8) / 2), label, P('black'));
     if (hot && tip) this.tip = tip;
+    return hot && this.input.pressed;
+  }
+
+  /** A button big enough for a finger, with its icon drawn double size. Returns true on the frame it is pressed. */
+  private bigButton(x: number, y: number, icon: string, tip: string, on = false): boolean {
+    const s = this.screen;
+    const w = RUN.buttonW;
+    const h = RUN.buttonH;
+    const hot = this.hot(x, y, w, h);
+    const sunk = on || (hot && this.input.down);
+    s.rect(x, y, w, h, P('black'));
+    bevel(s, x + 1, y + 1, w - 2, h - 2, sunk);
+    s.clip(x + 2, y + 2, w - 4, h - 4);
+    spriteDouble(s, ART.icons, icon, x + (w - 32) / 2 + (sunk ? 1 : 0), y + 2 + (sunk ? 1 : 0));
+    s.unclip();
+    if (hot) this.tip = tip;
     return hot && this.input.pressed;
   }
 
@@ -457,7 +492,6 @@ export class App {
     this.drawLog();
     this.drawEditWindow();
     this.drawTree();
-    this.drawTape();
     this.drawRun();
     this.drawMenuBar();
     this.drawStatus(now);
@@ -688,17 +722,21 @@ export class App {
     if (hidden > 0) drawText(s, X + 3, Y + HT - 9, `+${hidden} smaller alive`, P('dark'));
   }
 
-  private drawTape(): void {
+  private drawRun(): void {
     const s = this.screen;
     const sim = this.sim;
     const w = sim.world;
-    this.window(371, 351, 148, 116, 'Tape');
-    const X = 376, WD = 136, TY = 384;
+    const L = w.lineages;
+    const R = RUN;
+    this.window(R.x, R.y, R.w, R.h, `Run · seed ${(sim.tape.seeds[0] >>> 0).toString(16).padStart(8, '0')}`);
+
+    // ---- the tape's timeline, the full width of the window
+    const X = R.trackX, WD = R.trackW, TY = R.trackY;
     const span = Math.max(365, sim.end);
     const tx = (t: number): number => X + Math.floor((t * (WD - 1)) / span);
-    drawText(s, X, 368, 'age 0', P('dark'));
+    drawText(s, X, TY - 16, 'age 0', P('dark'));
     const endLabel = `age ${Math.floor(span / 365)}`;
-    drawText(s, X + WD - textWidth(endLabel), 368, endLabel, P('dark'));
+    drawText(s, X + WD - textWidth(endLabel), TY - 16, endLabel, P('dark'));
     for (let x = X; x < X + WD; x += 8) sprite(s, ART.widgets, 'timeline_track', x, TY);
     // marks: the latest few dozen events, actions on top
     const from = Math.max(0, this.events.length - 60);
@@ -711,63 +749,50 @@ export class App {
     }
     for (const m of sim.tape.marks) sprite(s, ART.widgets, 'mark_bookmark', tx(m.t) - 2, TY - 4);
     sprite(s, ART.widgets, 'playhead', tx(w.tick) - 3, TY - 8);
-    if (this.hot(X, TY - 10, WD, 20)) {
+    if (this.hot(X, TY - 18, WD, 28)) {
       const t = Math.round(((this.input.mx - X) * span) / (WD - 1));
       const near = this.events.find((e) => e.kind !== 'born' && Math.abs(tx(e.tick) - this.input.mx) <= 2);
       this.tip = near ? `${ageText(near.tick)}: ${near.text}` : `Go to ${ageText(Math.min(t, sim.end))}`;
       if (this.input.pressed) this.seekTo(t, t < w.tick ? 'Rewinding' : 'Playing forward');
     }
-    // transport
-    const bx = 375;
-    if (this.button(bx, 400, 'replay_rewind', 'Back one year (B)')) this.seekTo(w.tick - 365, 'Rewinding a year');
-    if (this.button(bx + 20, 400, 'time_pause', 'Pause (Space)', this.paused)) {
-      this.paused = true;
-      this.untilEvent = false;
-    }
-    for (let sp = 1; sp <= 4; sp++) {
-      if (this.button(bx + 20 + sp * 20, 400, SPEED_ICON[sp], SPEED_TIP[sp], !this.paused && !this.untilEvent && this.speed === sp)) {
-        this.speed = sp;
-        this.paused = false;
-        this.untilEvent = false;
-        this.toastUntil = 0;
-      }
-    }
-    if (this.button(bx + 120, 400, 'time_run_until', 'Run until something happens (U)', this.untilEvent)) this.runUntil();
-    // dice
-    drawText(s, X, 426, 'Dice held', P('black'));
-    for (let d = 0; d < 6; d++) {
-      const x = X + d * 19;
-      const heldNow = (this.held & (1 << d)) !== 0;
-      sprite(s, ART.icons, DICE_ICON[d], x, 437);
-      if (heldNow) s.frame(x - 1, 436, 18, 18, P('alert'));
-      if (this.hot(x, 437, 16, 16)) {
-        this.tip = d === 0 ? 'Layout die: thrown once, at the start' : `${STREAM_NAMES[d]} die: ${heldNow ? 'held' : 'free'} · click to ${heldNow ? 'release' : 'hold'}`;
-        if (this.input.pressed && d !== 0) this.held ^= 1 << d;
-      }
-    }
-    if (this.button(bx + 120, 436, 'replay_reroll', 'Re-roll the free dice from this moment (R)')) this.reroll();
-  }
 
-  private drawRun(): void {
-    const s = this.screen;
-    const w = this.sim.world;
-    const L = w.lineages;
-    this.window(521, 351, 118, 116, 'Run');
-    sprite(s, ART.widgets, 'dial_base', 524, 366);
-    const top = this.sim.rules.hit.length - 1;
-    sprite(s, ART.widgets, `dial_pointer_${Math.round((w.rarity * 8) / Math.max(1, top))}`, 524, 366);
-    drawText(s, 562, 368, 'Rarity', P('black'), true);
-    drawText(s, 562, 379, this.rarityLabels[w.rarity], P('dark'));
-    if (this.textButton(562, 389, 16, '-', 'Fewer new lineages')) this.setRarity(w.rarity - 1);
-    if (this.textButton(580, 389, 16, '+', 'More new lineages')) this.setRarity(w.rarity + 1);
-    if (this.hot(524, 366, 33, 33)) this.tip = 'Rarity changes how often a new lineage starts, and nothing else';
+    // ---- transport: back a year, then the three ways to play. Play turns into pause while the run is going.
+    const running = !this.paused;
+    if (this.bigButton(R.backX, R.buttonY, 'replay_rewind', 'Back one year (B)')) this.seekTo(w.tick - 365, 'Rewinding a year');
+    if (this.bigButton(R.playX, R.buttonY, running ? 'time_pause' : 'time_play', running ? 'Pause (Space)' : 'Play: 4 months a second (Space)')) {
+      if (running) this.togglePause();
+      else this.play(2);
+    }
+    if (this.bigButton(R.untilX, R.buttonY, 'time_run_until', 'Play until something happens (U)', running && this.untilEvent)) this.runUntil();
+    if (this.bigButton(R.fastX, R.buttonY, 'time_fastest', 'Play as fast as it will go', running && !this.untilEvent && this.speed === 4)) this.play(4);
+
+    // ---- rarity: the dial, its setting in words, and under them a button for each way it turns
+    sprite(s, ART.widgets, 'dial_base', R.dialX, R.dialY);
+    const top = sim.rules.hit.length - 1;
+    sprite(s, ART.widgets, `dial_pointer_${Math.round((w.rarity * 8) / Math.max(1, top))}`, R.dialX, R.dialY);
+    drawText(s, R.dialX + 36, R.dialY + 2, 'Rarity', P('black'));
+    if (this.hot(R.dialX, R.dialY, R.right - R.dialX, 33)) this.tip = 'Rarity changes how often a new lineage starts, and nothing else';
+    const rarity = this.rarityLabels[w.rarity];
+    drawText(s, R.right - textWidth(rarity), R.statsY, rarity, P('dark'));
+    const turn = (x: number, by: number, tip: string): void => {
+      if (this.textButton(x, R.actionY, R.signW, '', tip, R.actionH)) this.setRarity(w.rarity + by);
+      const cx = x + (R.signW >> 1);
+      const cy = R.actionY + (R.actionH >> 1);
+      s.rect(cx - 5, cy - 1, 10, 2, P('black'));
+      if (by > 0) s.rect(cx - 1, cy - 5, 2, 10, P('black'));
+    };
+    turn(R.fewerX, -1, 'Fewer new lineages');
+    turn(R.moreX, 1, 'More new lineages');
+
+    // ---- the run so far, and what can be done with it
     let alive = 0;
     for (let id = 1; id < L.count; id++) if (L.died[id] < 0) alive++;
-    drawText(s, 526, 408, `Lineages  ${comma(L.count - 1)}`, P('black'));
-    drawText(s, 526, 418, `alive ${alive} · lost ${comma(w.extinct.length)}`, P('dark'));
-    drawText(s, 526, 430, `Seed ${(this.sim.tape.seeds[0] >>> 0).toString(16).padStart(8, '0')}`, P('dark'));
-    if (this.textButton(526, 446, 52, 'New run', 'Throw every die again and start over (N)')) this.newRun(this.platform.randomSeed());
-    if (this.textButton(582, 446, 52, 'Share', 'Show this tape as a code to copy')) this.platform.showCode(this.tapeCode());
+    const room = R.right - textWidth(rarity) - 6 - X;
+    let stats = `Lineages ${comma(L.count - 1)} · alive ${alive} · lost ${comma(w.extinct.length)}`;
+    if (textWidth(stats) > room) stats = `Lineages ${comma(L.count - 1)} · alive ${alive}`;
+    drawText(s, X, R.statsY, stats, P('black'));
+    if (this.textButton(R.newX, R.actionY, R.actionW, 'New run', 'Throw every die again and start over (N)', R.actionH)) this.newRun(this.platform.randomSeed());
+    if (this.textButton(R.shareX, R.actionY, R.actionW, 'Share', 'Show this tape as a code to copy', R.actionH)) this.platform.showCode(this.tapeCode());
   }
 
   private menus(): { title: string; items: MenuItem[] }[] {
@@ -807,6 +832,12 @@ export class App {
           { label: 'Colour-blind-safe palette', checked: this.colourBlind, run: () => (this.colourBlind = !this.colourBlind) },
           { label: 'Rarity: fewer lineages', run: () => this.setRarity(this.sim.world.rarity - 1) },
           { label: 'Rarity: more lineages', run: () => this.setRarity(this.sim.world.rarity + 1) },
+          // A held die keeps its stream when the others are re-rolled. The layout die is thrown once.
+          ...STREAM_NAMES.slice(1).map((name, k) => ({
+            label: `Hold the ${name} die`,
+            checked: (this.held & (2 << k)) !== 0,
+            run: () => void (this.held ^= 2 << k),
+          })),
         ],
       },
       {
