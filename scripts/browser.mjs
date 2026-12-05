@@ -69,7 +69,8 @@ else {
   await page.screenshot({ path: 'shots/browser-4-after-mutate.png' });
 }
 // the share dialog
-await page.mouse.click(Math.round(605 * 2), Math.round(452 * 2) + 10);
+const run = await page.evaluate(() => window.tocRunLayout());
+await page.mouse.click(...at(run.shareX + run.actionW / 2, run.actionY + run.actionH / 2));
 await new Promise((r) => setTimeout(r, 300));
 const code = await page.evaluate(() => document.getElementById('code-text').value);
 console.log('share dialog open:', await page.evaluate(() => document.getElementById('code-dialog').open), 'code length', code.length);

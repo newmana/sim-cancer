@@ -1,7 +1,7 @@
 // Headless play: drives the real interface code without a browser and writes PNG frames.
 //   npm run shot -- [years] [seed]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { App, pickLayout, type Input, type Platform } from '../src/app/app';
+import { App, pickLayout, RUN, type Input, type Platform } from '../src/app/app';
 import { ART } from '../src/app/gfx';
 import { BREAST_RULES, DEFAULT_RARITY, RARITY_LABELS } from '../src/rules/breast';
 import { encodePng } from './png';
@@ -112,7 +112,7 @@ for (let k = 0; k < 3000 && (app as unknown as { busy: unknown }).busy; k++) fra
 snap('10-loaded');
 if (app.sim.world.tick !== savedTick || app.sim.world.hash() !== savedHash) throw new Error('the loaded tape did not replay to the saved state');
 console.log('save, rewind and load replayed exactly; tape code length', store.get('toc.save')!.length);
-frame({ mx: 600, my: 452, pressed: true, down: true }); // Share
+frame({ mx: RUN.shareX + 45, my: RUN.actionY + 11, pressed: true, down: true }); // Share
 frame({ down: false });
 console.log('share code starts', shown.slice(0, 24), '…');
 console.log('lineages', L.count - 1, 'extinct', app.sim.world.extinct.length, 'largest', big, big ? L.tiles[big] : 0);

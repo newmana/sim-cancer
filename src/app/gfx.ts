@@ -170,6 +170,19 @@ export function sprite(dst: Surface, sh: Sheet, name: string, x: number, y: numb
   dst.blit(sh.surf, f[0], f[1], f[2], f[3], x, y, remap);
 }
 
+/** A sprite at twice its size, every pixel doubled, as the pack's 32 px icons are made. */
+export function spriteDouble(dst: Surface, sh: Sheet, name: string, x: number, y: number): void {
+  const f = sh.frames[name];
+  if (!f) throw new Error('No sprite named ' + name);
+  const src = sh.surf;
+  for (let yy = 0; yy < f[3]; yy++) {
+    for (let xx = 0; xx < f[2]; xx++) {
+      const c = src.data[(f[1] + yy) * src.w + f[0] + xx];
+      if (c !== 0) dst.rect(x + xx * 2, y + yy * 2, 2, 2, c);
+    }
+  }
+}
+
 export function spriteSize(sh: Sheet, name: string): number[] {
   const f = sh.frames[name];
   return [f[2], f[3]];
