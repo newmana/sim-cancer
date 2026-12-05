@@ -42,6 +42,17 @@ picture; click or press a key to reach the desktop.
 Click the map to move the edit view, a row of the clone tree to find that lineage, and the
 tape's timeline to rewind. Acting after a rewind starts a new branch.
 
+The Run window, bottom right, holds the tape's timeline and four large buttons: back one year,
+play (which becomes pause while the run is going), play until something happens, and play as
+fast as it will go. Under them are New run, Share and the two buttons that turn the rarity
+dial. The slower and faster speeds are on `+` and `-` and in the Run menu. Dice are held and
+released in the Options menu; a held die keeps its stream when the rest are re-rolled.
+
+**On a phone or tablet** the game is played by touch: every key above has a button or a menu
+item. Turn a phone on its side and the game takes the whole screen, in browsers that let a page
+ask for it (Chrome on Android does; an iPhone does not, but there the page added to the home
+screen opens without Safari's bars). Turn it upright again to get the browser back.
+
 **Mutate here** (M, then click a group of lining cells in the edit window) opens a panel with a
 portrait of the chosen change on the left, the changes to choose from on the right, and a
 description underneath: what the gene does, and what these rules make of it. Under the portrait
@@ -82,7 +93,7 @@ way that changes replays, bump the rules version and update the reference hash o
 ## Checks
 
 ```
-npm test                    # 35 tests, about half a minute
+npm test                    # 42 tests, about half a minute
 npm run shot                # plays the real interface headless and writes PNG frames to shots/
 npm run build && npm run browser   # plays the built page in headless Chrome
 npm run bench               # speed of the core

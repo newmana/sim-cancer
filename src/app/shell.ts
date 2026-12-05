@@ -113,10 +113,11 @@ export function startShell(rules: Rules, defaultRarity: number, rarityLabels: st
   const app = new App(rules, platform, defaultRarity, rarityLabels);
 
   // ---- input
-  const input = { mx: 320, my: 240, down: false };
+  const input = { mx: 320, my: 240, down: false, touch: false };
   let pressed = false;
   let keys: string[] = [];
   const place = (e: PointerEvent): void => {
+    input.touch = e.pointerType === 'touch';
     const r = canvas.getBoundingClientRect();
     input.mx = Math.max(0, Math.min(639, Math.floor(((e.clientX - r.left) * 640) / r.width)));
     input.my = Math.max(0, Math.min(479, Math.floor(((e.clientY - r.top) * 480) / r.height)));
@@ -149,9 +150,12 @@ export function startShell(rules: Rules, defaultRarity: number, rarityLabels: st
   });
 
   // ---- whole-number scaling, falling back to fit-the-window on small screens
+  // The room is measured on the page, not with window.innerWidth: on a phone that grows with
+  // whatever overflows the page, the canvas included, and the screen ends up cut off at both sides.
+  const root = document.documentElement;
   const fit = (): void => {
-    const sx = window.innerWidth / 640;
-    const sy = window.innerHeight / 480;
+    const sx = root.clientWidth / 640;
+    const sy = root.clientHeight / 480;
     const s = Math.min(sx, sy);
     const scale = s >= 1 ? Math.floor(s) : s;
     canvas.style.width = Math.floor(640 * scale) + 'px';
@@ -160,12 +164,40 @@ export function startShell(rules: Rules, defaultRarity: number, rarityLabels: st
   window.addEventListener('resize', fit);
   fit();
 
+  // ---- a phone turned on its side gives the game the whole screen, where the browser can
+  // A phone is a screen under 600 px on its short side: once the browser's own bars are taken
+  // off, it cannot show the game's 480 lines, so every line it gets back counts.
+  // Browsers only go full screen when the person asks. Chrome counts turning the phone as
+  // asking; where that is refused, the next touch asks again. Turning the phone upright
+  // gives the browser back. The iPhone has no way to ask at all, and is left as it is.
+  if (Math.min(screen.width, screen.height) < 600 && screen.orientation && root.requestFullscreen) {
+    const onItsSide = (): boolean => screen.orientation.type.startsWith('landscape');
+    let ask = onItsSide(); // ask at the next touch
+    const fill = (touched: boolean): void => {
+      ask = false;
+      if (!onItsSide() || document.fullscreenElement) return;
+      // a refusal after a touch is final; a refusal after a turn waits for a touch
+      root.requestFullscreen({ navigationUI: 'hide' }).catch(() => void (ask = !touched));
+    };
+    screen.orientation.addEventListener('change', () => {
+      if (onItsSide()) fill(false);
+      else {
+        ask = false;
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      }
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (ask && e.pointerType === 'touch') fill(true);
+    });
+    document.addEventListener('fullscreenchange', fit);
+  }
+
   // ---- a tape handed over in the link
   const fromLink = /^#t=(.+)$/.exec(location.hash);
   if (fromLink) app.openCode(decodeURIComponent(fromLink[1]));
 
   const frame = (): void => {
-    app.frame({ mx: input.mx, my: input.my, down: input.down, pressed, keys });
+    app.frame({ mx: input.mx, my: input.my, down: input.down, pressed, keys, touch: input.touch });
     pressed = false;
     keys = [];
     const src = app.screen.data;
